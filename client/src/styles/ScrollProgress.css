@@ -1,0 +1,66 @@
+
+.scroll-progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: rgba(255, 249, 245, 0.12);
+    z-index: 2000;
+}
+
+.scroll-progress-fill {
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        #673F49,
+        #A66B70,
+        #D99AA2
+    );
+    box-shadow: 0 0 10px rgba(217, 154, 162, 0.5);
+    transition: width 0.08s linear;
+}
+
+.scroll-top-button {
+    position: fixed;
+    right: 30px;
+    bottom: 30px;
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(217, 154, 162, 0.5);
+    border-radius: 50%;
+    background: rgba(27, 20, 24, 0.94);
+    color: #D99AA2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 1500;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    transition:
+        background 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.scroll-top-button:hover {
+    background: #A66B70;
+    color: #FFF9F5;
+    border-color: #D99AA2;
+}
+
+@media (max-width: 600px) {
+    .scroll-top-button {
+        right: 18px;
+        bottom: 20px;
+        width: 43px;
+        height: 43px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scroll-top-button {
+        transition: none;
+    }
+}

@@ -1,0 +1,1417 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500&display=swap');
+
+/* =========================================
+   PRODUCT DETAILS PAGE
+========================================= */
+
+.product-details-page {
+    min-height: 100vh;
+    background: #100D0F;
+    color: #FFF9F5;
+    padding: 125px 7% 90px;
+    font-family: 'DM Sans', sans-serif;
+    box-sizing: border-box;
+}
+
+.product-details-page *,
+.product-details-page *::before,
+.product-details-page *::after {
+    box-sizing: border-box;
+}
+
+.details-back {
+    margin-bottom: 45px;
+}
+
+.details-back a {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: #B9A6A8;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.details-back a:hover {
+    color: #D99AA2;
+}
+
+/* PRODUCT LAYOUT */
+
+.details-container {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 9%;
+    max-width: 1350px;
+    margin: auto;
+    align-items: center;
+}
+
+.details-image {
+    height: 650px;
+    position: relative;
+    overflow: hidden;
+    background: #1B1418;
+}
+
+.details-image img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.details-tag {
+    position: absolute;
+    top: 22px;
+    left: 22px;
+    padding: 10px 15px;
+    background: #100D0F;
+    color: #D99AA2;
+    font-size: 9px;
+    letter-spacing: 2px;
+    z-index: 2;
+}
+
+.selected-image-color {
+    position: absolute;
+    bottom: 22px;
+    right: 22px;
+    padding: 10px 16px;
+    background: rgba(16, 13, 15, 0.85);
+    color: #FFF9F5;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    z-index: 2;
+}
+
+/* PRODUCT INFORMATION */
+
+.details-info {
+    min-width: 0;
+}
+
+.details-category {
+    color: #D99AA2;
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+}
+
+.details-info h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 5vw, 65px);
+    font-weight: 400;
+    margin-bottom: 22px;
+}
+
+.details-description {
+    color: #B9A6A8;
+    font-size: 14px;
+    line-height: 2;
+    max-width: 480px;
+}
+
+.details-pricing {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 30px 0;
+}
+
+.details-pricing span {
+    font-size: 23px;
+}
+
+.details-pricing del {
+    color: #806C70;
+    font-size: 15px;
+}
+
+.details-pricing small {
+    background: #38272E;
+    color: #D99AA2;
+    padding: 7px 10px;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.details-divider {
+    height: 1px;
+    background: #38272E;
+    margin: 25px 0;
+    border: none;
+}
+
+/* FLOWER COLOUR */
+
+.color-selection>p,
+.quantity-selection>p {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #B9A6A8;
+    margin-bottom: 15px;
+}
+
+.color-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.color-option {
+    padding: 12px 17px;
+    border: 1px solid #38272E;
+    background: transparent;
+    color: #B9A6A8;
+    cursor: pointer;
+    font-size: 11px;
+    transition: all 0.3s ease;
+}
+
+.color-option:hover,
+.color-option.active {
+    border-color: #D99AA2;
+    color: #FFF9F5;
+    background: #38272E;
+}
+
+/* QUANTITY */
+
+.quantity-selection {
+    margin-top: 30px;
+}
+
+.quantity-control {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #38272E;
+}
+
+.quantity-control button {
+    width: 42px;
+    height: 42px;
+    border: none;
+    background: transparent;
+    color: #FFF9F5;
+    cursor: pointer;
+}
+
+.quantity-control span {
+    min-width: 35px;
+    text-align: center;
+}
+
+/* =========================================
+   PERSONALISED GIFTING
+========================================= */
+
+.personalised-gift {
+    width: 100%;
+    margin: 30px 0;
+    padding: 27px;
+    background: linear-gradient(145deg, #1D1519, #171114);
+    border: 1px solid #49323B;
+    border-radius: 15px;
+    color: #FFF9F5;
+}
+
+/* HEADING */
+
+.gift-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 12px;
+}
+
+.gift-heading-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(217, 154, 162, 0.12);
+    border: 1px solid rgba(217, 154, 162, 0.3);
+    border-radius: 50%;
+    color: #D99AA2;
+}
+
+.gift-eyebrow {
+    color: #D99AA2;
+    font-size: 9px;
+    letter-spacing: 2.5px;
+    margin: 0 0 5px;
+}
+
+.gift-section-heading h2 {
+    margin: 0;
+    color: #F3D4D4;
+    font-family: 'Playfair Display', serif;
+    font-size: 29px;
+    font-weight: 400;
+}
+
+.gift-intro {
+    color: #B9A6A8;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 0 0 23px;
+}
+
+/* GIFT TOGGLE */
+
+.gift-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    padding: 17px;
+    background: #261C21;
+    border: 1px solid #49323B;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.gift-toggle:hover {
+    border-color: #D99AA2;
+    background: #2C2026;
+}
+
+.gift-toggle input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.gift-toggle-track {
+    width: 42px;
+    height: 23px;
+    flex-shrink: 0;
+    position: relative;
+    border-radius: 30px;
+    background: #55434A;
+    transition: 0.3s ease;
+}
+
+.gift-toggle-track::after {
+    content: "";
+    position: absolute;
+    width: 17px;
+    height: 17px;
+    top: 3px;
+    left: 3px;
+    border-radius: 50%;
+    background: #FFF9F5;
+    transition: 0.3s ease;
+}
+
+.gift-toggle input:checked+.gift-toggle-track {
+    background: #A66B70;
+}
+
+.gift-toggle input:checked+.gift-toggle-track::after {
+    transform: translateX(19px);
+    background: white;
+}
+
+.gift-toggle input:focus-visible+.gift-toggle-track {
+    outline: 2px solid #D99AA2;
+    outline-offset: 4px;
+}
+
+.gift-toggle>span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.gift-toggle strong {
+    color: #FFF2EF;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.gift-toggle small {
+    color: #B9A6A8;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* GIFT CUSTOMISATION FORM */
+
+.gift-customisation {
+    display: flex;
+    flex-direction: column;
+    gap: 23px;
+    margin-top: 25px;
+    padding-top: 23px;
+    border-top: 1px solid #49323B;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.gift-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Only the main field heading, not the option labels */
+
+.gift-field>label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #E6C5C8;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+}
+
+/* INPUTS */
+
+.gift-field>input,
+.gift-field>select,
+.gift-field>textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 14px 15px;
+    background: #241A1F;
+    border: 1px solid #49323B;
+    border-radius: 7px;
+    color: #FFF9F5;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    transition: border-color 0.3s, background 0.3s;
+}
+
+.gift-field>input:focus,
+.gift-field>select:focus,
+.gift-field>textarea:focus {
+    border-color: #D99AA2;
+    background: #2B2025;
+}
+
+.gift-field>input::placeholder,
+.gift-field>textarea::placeholder {
+    color: #88777C;
+}
+
+.gift-field>select {
+    cursor: pointer;
+}
+
+.gift-field>select option {
+    background: #241A1F;
+    color: #FFF9F5;
+}
+
+.gift-field>textarea {
+    min-height: 115px;
+    resize: vertical;
+}
+
+/* MESSAGE CHARACTER COUNT */
+
+.gift-character-count {
+    align-self: flex-end;
+    color: #9E898F;
+    font-size: 10px;
+    margin-top: -3px;
+}
+
+/* GREETING CARD AND WRAPPING OPTIONS */
+
+.gift-choice-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+}
+
+.gift-choice {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 7px;
+    min-width: 0;
+    min-height: 82px;
+    padding: 14px;
+    background: #241A1F;
+    border: 1px solid #49323B;
+    border-radius: 8px;
+    color: #E8D9D9;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.gift-choice:hover {
+    border-color: #C48690;
+    background: #2B2025;
+    transform: translateY(-2px);
+}
+
+.gift-choice:has(input:checked) {
+    border-color: #D99AA2;
+    background: rgba(166, 107, 112, 0.16);
+}
+
+.gift-choice input {
+    grid-column: 1;
+    grid-row: 1;
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: #D99AA2;
+    cursor: pointer;
+}
+
+.gift-choice span {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    color: #EADBDD;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.gift-choice strong {
+    grid-column: 2;
+    grid-row: 2;
+    color: #D99AA2;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* GIFT PRICE PREVIEW */
+
+.gift-price-preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    width: 100%;
+    padding: 17px;
+    background: rgba(166, 107, 112, 0.12);
+    border: 1px solid rgba(217, 154, 162, 0.3);
+    border-radius: 9px;
+}
+
+.gift-price-preview>div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #D99AA2;
+}
+
+.gift-price-preview span {
+    color: #DCC8CA;
+    font-size: 12px;
+}
+
+.gift-price-preview strong {
+    color: #F3C2C8;
+    font-size: 17px;
+}
+
+/* =========================================
+   ADD TO BAG
+========================================= */
+
+.details-add-button {
+    width: 100%;
+    margin-top: 20px;
+    min-height: 58px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 13px;
+    background: #A66B70;
+    border: 1px solid #A66B70;
+    color: white;
+    font-size: 11px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.details-add-button:hover {
+    background: #874F58;
+    border-color: #874F58;
+}
+
+.details-note {
+    color: #B9A6A8;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-align: center;
+    margin-top: 20px;
+}
+
+/* EXTRA INFORMATION */
+
+.details-extra {
+    display: grid;
+    gap: 16px;
+    color: #B9A6A8;
+    font-size: 12px;
+}
+
+.details-extra p {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.product-not-found {
+    min-height: 100vh;
+    background: #100D0F;
+    color: #FFF9F5;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+.product-not-found a {
+    color: #D99AA2;
+}
+
+.product-name-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.product-name-link:hover {
+    color: #D99AA2;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+    .details-container {
+        gap: 5%;
+    }
+
+    .personalised-gift {
+        padding: 22px;
+    }
+
+    .gift-choice-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .details-container {
+        grid-template-columns: 1fr;
+        gap: 45px;
+        max-width: 650px;
+    }
+
+    .details-image {
+        height: 550px;
+    }
+
+    .details-info {
+        width: 100%;
+    }
+}
+
+@media (max-width: 550px) {
+    .product-details-page {
+        padding: 100px 5% 60px;
+    }
+
+    .details-back {
+        margin-bottom: 30px;
+    }
+
+    .details-image {
+        height: 420px;
+    }
+
+    .details-info h1 {
+        font-size: 43px;
+    }
+
+    .personalised-gift {
+        padding: 20px 16px;
+        margin: 25px 0;
+    }
+
+    .gift-section-heading h2 {
+        font-size: 24px;
+    }
+
+    .gift-heading-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .gift-choice-list {
+        grid-template-columns: 1fr;
+    }
+
+    .gift-choice {
+        min-height: 70px;
+    }
+
+    .gift-toggle {
+        padding: 14px 12px;
+        gap: 12px;
+    }
+
+    .gift-toggle strong {
+        font-size: 12px;
+    }
+
+    .gift-toggle small {
+        font-size: 10px;
+    }
+}
+
+/* =========================================
+   THE COZY STITCH — PRODUCT DETAILS REFINEMENT
+========================================= */
+
+.product-details-page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 110px 6% 90px;
+    background: #100D0F;
+    color: #FFF9F5;
+    box-sizing: border-box;
+}
+
+.details-container {
+    width: 100%;
+    max-width: 1320px;
+    margin: 45px auto 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    align-items: start;
+    gap: clamp(35px, 6vw, 90px);
+}
+
+/* PRODUCT IMAGE */
+
+.details-image {
+    position: relative;
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    background: #1B1418;
+}
+
+.details-image img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+/* PRODUCT INFORMATION */
+
+.details-info {
+    width: 100%;
+    min-width: 0;
+    max-width: 570px;
+}
+
+.details-category {
+    color: #D99AA2;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    margin-bottom: 15px;
+}
+
+.details-info h1 {
+    color: #FFF9F5;
+    font-family: "Playfair Display", serif;
+    font-size: clamp(34px, 4vw, 55px);
+    line-height: 1.12;
+    font-weight: 400;
+    margin-bottom: 18px;
+}
+
+.details-description {
+    color: #B9A6A8;
+    font-size: 13px;
+    line-height: 1.9;
+    max-width: 480px;
+}
+
+.details-pricing {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 25px 0;
+}
+
+.details-pricing span {
+    color: #FFF9F5;
+    font-size: 22px;
+}
+
+.details-pricing del {
+    color: #8F777D;
+    font-size: 13px;
+}
+
+.details-pricing small {
+    padding: 7px 10px;
+    background: #A66B70;
+    color: #FFF9F5;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+/* DIVIDERS */
+
+.details-divider {
+    width: 100%;
+    height: 1px;
+    background: rgba(217, 154, 162, 0.23);
+    margin: 23px 0;
+}
+
+/* COLOUR OPTIONS */
+
+.color-selection > p,
+.quantity-selection > p {
+    color: #D99AA2;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-bottom: 13px;
+}
+
+.color-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.color-option {
+    min-height: 38px;
+    padding: 9px 15px;
+    border: 1px solid #49323B;
+    background: #1B1418;
+    color: #FFF9F5;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.color-option:hover,
+.color-option.active {
+    border-color: #D99AA2;
+    background: #38272E;
+    color: #FFF9F5;
+}
+
+/* QUANTITY */
+
+.quantity-control {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #49323B;
+}
+
+.quantity-control button {
+    width: 38px;
+    height: 38px;
+    background: transparent;
+    color: #FFF9F5;
+    border: none;
+    cursor: pointer;
+}
+
+.quantity-control span {
+    min-width: 35px;
+    text-align: center;
+    color: #FFF9F5;
+}
+
+/* GIFT CUSTOMISATION */
+
+.personalised-gift {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 24px;
+    margin-top: 25px;
+    background: #1B1418;
+    border: 1px solid #49323B;
+    border-radius: 7px;
+}
+
+.gift-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 15px;
+}
+
+.gift-heading-icon {
+    flex-shrink: 0;
+    color: #D99AA2;
+}
+
+.gift-section-heading h2 {
+    font-family: "Playfair Display", serif;
+    color: #FFF9F5;
+    font-size: 25px;
+    font-weight: 400;
+}
+
+.gift-eyebrow {
+    color: #D99AA2;
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+}
+
+.gift-intro {
+    color: #B9A6A8;
+    font-size: 12px;
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+
+.gift-toggle {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px;
+    background: #291D23;
+    border: 1px solid #49323B;
+    cursor: pointer;
+}
+
+.gift-toggle strong {
+    display: block;
+    color: #FFF9F5;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.gift-toggle small {
+    color: #B9A6A8;
+    font-size: 10px;
+}
+
+/* GIFT FORM */
+
+.gift-customisation {
+    width: 100%;
+    overflow: hidden;
+}
+
+.gift-field {
+    margin-top: 21px;
+}
+
+.gift-field > label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #D99AA2;
+    font-size: 9px;
+    letter-spacing: 1.4px;
+    margin-bottom: 10px;
+}
+
+.gift-field input[type="text"],
+.gift-field select,
+.gift-field textarea {
+    width: 100%;
+    min-height: 43px;
+    padding: 12px 14px;
+    box-sizing: border-box;
+    background: #100D0F;
+    border: 1px solid #49323B;
+    border-radius: 3px;
+    color: #FFF9F5;
+    font-family: "DM Sans", sans-serif;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+.gift-field textarea {
+    min-height: 105px;
+    resize: vertical;
+}
+
+.gift-field input:focus,
+.gift-field select:focus,
+.gift-field textarea:focus {
+    border-color: #D99AA2;
+}
+
+.gift-field input::placeholder,
+.gift-field textarea::placeholder {
+    color: #806C72;
+}
+
+/* GIFT CARD AND WRAPPING CHOICES */
+
+.gift-choice-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.gift-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    min-width: 0;
+    padding: 14px 12px;
+    box-sizing: border-box;
+    background: #100D0F;
+    border: 1px solid #49323B;
+    color: #FFF9F5;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.gift-choice:has(input:checked) {
+    border-color: #D99AA2;
+    background: #38272E;
+}
+
+.gift-choice input {
+    accent-color: #D99AA2;
+    flex-shrink: 0;
+    margin-top: 3px;
+}
+
+.gift-choice span {
+    flex: 1;
+    color: #FFF9F5;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.gift-choice strong {
+    flex-shrink: 0;
+    color: #D99AA2;
+    font-size: 10px;
+}
+
+.gift-price-preview {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 22px;
+    padding: 15px;
+    border: 1px solid #49323B;
+    background: #100D0F;
+    color: #FFF9F5;
+}
+
+.gift-price-preview div {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #D99AA2;
+    font-size: 11px;
+}
+
+.gift-price-preview strong {
+    font-size: 13px;
+}
+
+/* ADD TO BAG */
+
+.details-add-button {
+    width: 100%;
+    min-height: 53px;
+    margin-top: 22px;
+    background: #A66B70;
+    border: 1px solid #A66B70;
+    color: #FFF9F5;
+    font-size: 11px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.35s ease;
+}
+
+.details-add-button:hover {
+    background: #D99AA2;
+    border-color: #D99AA2;
+    color: #100D0F;
+}
+
+.details-note {
+    margin-top: 17px;
+    text-align: center;
+    color: #B9A6A8;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+}
+
+.details-extra {
+    margin-top: 20px;
+    color: #B9A6A8;
+    font-size: 11px;
+    line-height: 2.2;
+}
+
+/* =========================================
+   TABLET AND MOBILE
+========================================= */
+
+@media (max-width: 900px) {
+    .product-details-page {
+        padding: 100px 6% 65px;
+    }
+
+    .details-container {
+        grid-template-columns: 1fr;
+        gap: 35px;
+        margin-top: 30px;
+    }
+
+    .details-image {
+        width: 100%;
+        max-width: 580px;
+        aspect-ratio: 4 / 4.2;
+    }
+
+    .details-info {
+        max-width: 680px;
+        margin: 0 auto;
+    }
+
+    .details-info h1 {
+        font-size: clamp(34px, 7vw, 48px);
+    }
+}
+
+@media (max-width: 600px) {
+    .product-details-page {
+        padding: 90px 5% 50px;
+    }
+
+    .details-container {
+        gap: 27px;
+    }
+
+    .details-image {
+        aspect-ratio: 1 / 1;
+    }
+
+    .details-info h1 {
+        font-size: 36px;
+    }
+
+    .details-description {
+        font-size: 12px;
+    }
+
+    .personalised-gift {
+        padding: 17px;
+    }
+
+    .gift-section-heading h2 {
+        font-size: 22px;
+    }
+
+    .gift-choice-list {
+        grid-template-columns: 1fr;
+    }
+
+    .gift-choice {
+        padding: 13px;
+    }
+
+    .details-add-button {
+        min-height: 50px;
+    }
+}
+
+/* =========================================
+   THE COZY STITCH — FINAL PRODUCT LAYOUT
+========================================= */
+
+/* MAIN PAGE */
+
+.product-details-page {
+    padding: 115px 6% 100px;
+}
+
+/* MAIN TWO-COLUMN LAYOUT */
+
+.details-container {
+    width: 100%;
+    max-width: 1450px;
+    margin: 35px auto 0;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+
+    gap: clamp(40px, 6vw, 95px);
+    align-items: start;
+}
+
+/* PRODUCT IMAGE */
+
+.details-image {
+    position: sticky;
+    top: 115px;
+
+    width: 100%;
+    max-width: none;
+    height: auto;
+    aspect-ratio: 4 / 4.8;
+
+    overflow: hidden;
+    background: #1B1418;
+}
+
+.details-image img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* PRODUCT INFORMATION */
+
+.details-info {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+}
+
+.details-category {
+    margin-bottom: 17px;
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+
+.details-info h1 {
+    font-size: clamp(38px, 4.2vw, 58px);
+    line-height: 1.12;
+    margin-bottom: 20px;
+}
+
+.details-description {
+    max-width: 520px;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.details-pricing {
+    margin: 25px 0;
+    gap: 17px;
+}
+
+/* COLOUR OPTIONS */
+
+.color-options {
+    gap: 10px;
+}
+
+.color-option {
+    padding: 11px 16px;
+    border-radius: 2px;
+}
+
+/* QUANTITY */
+
+.quantity-selection {
+    margin-top: 27px;
+}
+
+/* GIFTING CARD */
+
+.personalised-gift {
+    margin: 27px 0;
+    padding: clamp(22px, 2.5vw, 32px);
+    border-radius: 9px;
+}
+
+.gift-section-heading h2 {
+    font-size: 28px;
+}
+
+.gift-intro {
+    font-size: 12px;
+    line-height: 1.9;
+    max-width: 500px;
+}
+
+/* GIFT OPTIONS */
+
+.gift-choice-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.gift-choice {
+    min-height: 76px;
+    padding: 14px;
+    border-radius: 5px;
+}
+
+.gift-choice span {
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.gift-choice strong {
+    font-size: 11px;
+}
+
+/* GIFT INPUTS */
+
+.gift-field {
+    gap: 12px;
+}
+
+.gift-field > input,
+.gift-field > select,
+.gift-field > textarea {
+    min-height: 47px;
+    padding: 13px 15px;
+    border-radius: 4px;
+}
+
+/* GIFT PRICE */
+
+.gift-price-preview {
+    padding: 17px;
+    border-radius: 5px;
+}
+
+/* ADD TO BAG */
+
+.details-add-button {
+    min-height: 57px;
+    margin-top: 23px;
+    letter-spacing: 2.5px;
+}
+
+.details-add-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(166, 107, 112, 0.2);
+}
+
+/* EXTRA DETAILS */
+
+.details-extra {
+    gap: 17px;
+    font-size: 12px;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1000px) {
+
+    .product-details-page {
+        padding: 105px 6% 75px;
+    }
+
+    .details-container {
+        grid-template-columns: 1fr;
+        max-width: 700px;
+        gap: 40px;
+    }
+
+    .details-image {
+        position: relative;
+        top: auto;
+        width: 100%;
+        max-width: 620px;
+        margin: 0 auto;
+        aspect-ratio: 4 / 4.3;
+    }
+
+    .details-info {
+        width: 100%;
+    }
+
+    .details-info h1 {
+        font-size: clamp(38px, 6vw, 52px);
+    }
+
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+
+    .product-details-page {
+        padding: 95px 5% 60px;
+    }
+
+    .details-container {
+        margin-top: 25px;
+        gap: 30px;
+    }
+
+    .details-image {
+        aspect-ratio: 1 / 1.05;
+    }
+
+    .details-info h1 {
+        font-size: 38px;
+    }
+
+    .personalised-gift {
+        padding: 19px 15px;
+    }
+
+    .gift-section-heading h2 {
+        font-size: 24px;
+    }
+
+    .gift-choice-list {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .gift-choice {
+        min-height: 68px;
+    }
+
+    .gift-toggle {
+        padding: 14px;
+    }
+
+}
+
+

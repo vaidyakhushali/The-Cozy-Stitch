@@ -1,0 +1,256 @@
+
+.feeling-section {
+    position: relative;
+    padding: 125px 6% 110px;
+    background: #100D0F;
+    color: #FFF9F5;
+    overflow: hidden;
+}
+
+/* HEADING */
+
+.feeling-heading {
+    text-align: center;
+    margin: 0 auto 65px;
+}
+
+.feeling-eyebrow {
+    display: inline-block;
+    color: #D99AA2;
+    font-size: 9px;
+    letter-spacing: 4px;
+    margin-bottom: 22px;
+}
+
+.feeling-heading h2 {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(42px, 5.5vw, 76px);
+    font-weight: 400;
+    line-height: 1.15;
+    margin: 0;
+}
+
+.feeling-heading h2 em {
+    color: #D99AA2;
+    font-weight: 400;
+}
+
+.feeling-heading p {
+    color: #B9A6A8;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-top: 20px;
+}
+
+/* IMAGE PANELS */
+
+.feeling-panels {
+    display: flex;
+    gap: 12px;
+    height: 520px;
+    width: 100%;
+}
+
+.feeling-panel {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    cursor: pointer;
+    isolation: isolate;
+    background: #1B1418;
+}
+
+.feeling-panel img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: -2;
+    transition: filter 0.6s ease;
+}
+
+.feeling-panel:not(.feeling-active) img {
+    filter: brightness(0.65) saturate(0.8);
+}
+
+.feeling-image-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        180deg,
+        rgba(16, 13, 15, 0.12) 0%,
+        transparent 35%,
+        rgba(16, 13, 15, 0.82) 100%
+    );
+}
+
+.feeling-number {
+    position: absolute;
+    top: 25px;
+    left: 25px;
+    color: rgba(255, 249, 245, 0.8);
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.feeling-content {
+    position: absolute;
+    left: 30px;
+    right: 20px;
+    bottom: 35px;
+}
+
+.feeling-tagline {
+    display: block;
+    color: #E6B7BE;
+    font-size: 8px;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    margin-bottom: 12px;
+}
+
+.feeling-content h3 {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(25px, 3vw, 43px);
+    font-weight: 400;
+    line-height: 1.1;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.feeling-details {
+    overflow: hidden;
+}
+
+.feeling-details p {
+    color: #F1E5E3;
+    font-size: 12px;
+    line-height: 1.7;
+    max-width: 260px;
+    margin: 15px 0 20px;
+}
+
+.feeling-explore {
+    display: inline-flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #D99AA2;
+    color: #FFF9F5;
+    text-decoration: none;
+    font-size: 9px;
+    letter-spacing: 2px;
+    transition: gap 0.3s ease;
+}
+
+.feeling-explore:hover {
+    gap: 25px;
+}
+
+/* PROGRESS */
+
+.feeling-progress {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    margin-top: 35px;
+    color: #D99AA2;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.feeling-progress-track {
+    width: 140px;
+    height: 1px;
+    background: #49343B;
+    overflow: hidden;
+}
+
+.feeling-progress-fill {
+    height: 100%;
+    background: #D99AA2;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+    .feeling-section {
+        padding: 90px 4%;
+    }
+
+    .feeling-panels {
+        height: 450px;
+        gap: 8px;
+    }
+
+    .feeling-content {
+        left: 15px;
+        right: 12px;
+        bottom: 25px;
+    }
+
+    .feeling-content h3 {
+        font-size: 28px;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .feeling-section {
+        padding: 75px 20px;
+    }
+
+    .feeling-heading {
+        margin-bottom: 35px;
+    }
+
+    .feeling-heading h2 {
+        font-size: 43px;
+    }
+
+    .feeling-panels {
+        height: auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .feeling-panel {
+        height: 330px;
+    }
+
+    .feeling-panel img {
+        transform: none !important;
+    }
+
+    .feeling-content {
+        left: 14px;
+        right: 10px;
+        bottom: 18px;
+    }
+
+    .feeling-content h3 {
+        font-size: 26px;
+    }
+
+    .feeling-tagline {
+        font-size: 7px;
+        letter-spacing: 1px;
+        white-space: normal;
+    }
+
+    .feeling-details p {
+        font-size: 10px;
+    }
+
+    .feeling-number {
+        top: 15px;
+        left: 15px;
+    }
+}

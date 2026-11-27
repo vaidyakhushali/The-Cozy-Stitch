@@ -1,0 +1,356 @@
+
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    padding: 22px 5%;
+    background: rgba(16, 13, 15, 0.15);
+    border-bottom: 1px solid transparent;
+    transition: background 0.4s ease, padding 0.4s ease, border-color 0.4s ease;
+}
+
+.navbar-scrolled {
+    padding-top: 14px;
+    padding-bottom: 14px;
+    background: rgba(16, 13, 15, 0.96);
+    backdrop-filter: blur(18px);
+    border-bottom-color: #38272E;
+}
+
+.navbar-inner {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+}
+
+
+.navbar-logo {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+    color: #FFF9F5;
+    font-family: "Playfair Display", serif;
+    font-size: 21px;
+    letter-spacing: 2px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.navbar-logo span {
+    color: #D99AA2;
+    font-family: "DM Sans", sans-serif;
+    font-size: 7px;
+    letter-spacing: 2px;
+    white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+    .navbar-logo {
+        font-size: 17px;
+        letter-spacing: 1.5px;
+    }
+
+    .navbar-logo span {
+        font-size: 6px;
+        letter-spacing: 1.5px;
+    }
+}
+
+.navbar-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.navbar-link {
+    position: relative;
+    padding: 9px 0;
+    color: #E0D4D2;
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.navbar-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 2px;
+    width: 0;
+    height: 1px;
+    background: #D99AA2;
+    transition: width 0.35s ease;
+}
+
+.navbar-link:hover,
+.navbar-link.active {
+    color: #D99AA2;
+}
+
+.navbar-link:hover::after,
+.navbar-link.active::after {
+    width: 100%;
+}
+
+.navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-shrink: 0;
+}
+
+.navbar-shop-button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 17px;
+    background: #D99AA2;
+    color: #100D0F;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1.3px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.navbar-shop-button:hover {
+    background: #FFF9F5;
+    transform: translateY(-2px);
+}
+
+.navbar-cart {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #FFF9F5;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-decoration: none;
+    position: relative;
+}
+
+.navbar-cart:hover {
+    color: #D99AA2;
+}
+
+.navbar-cart-count {
+    min-width: 17px;
+    height: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    border-radius: 50%;
+    background: #D99AA2;
+    color: #100D0F;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.navbar-account {
+    color: #E0D4D2;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.navbar-account:hover {
+    color: #D99AA2;
+}
+
+.navbar-menu-button {
+    display: none;
+    background: transparent;
+    border: none;
+    color: #FFF9F5;
+    cursor: pointer;
+}
+
+.navbar-mobile-menu {
+    display: none;
+}
+
+.mobile-link {
+    display: block;
+    padding: 16px 0;
+    border-bottom: 1px solid #38272E;
+    color: #E0D4D2;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-decoration: none;
+    transition: color 0.3s ease, padding-left 0.3s ease;
+}
+
+.mobile-link:hover,
+.mobile-link.active {
+    color: #D99AA2;
+    padding-left: 8px;
+}
+
+@media (max-width: 1150px) {
+    .navbar {
+        padding-left: 3%;
+        padding-right: 3%;
+    }
+
+    .navbar-inner {
+        gap: 18px;
+    }
+
+    .navbar-links {
+        gap: 20px;
+    }
+
+    .navbar-actions {
+        gap: 14px;
+    }
+}
+
+@media (max-width: 900px) {
+    .navbar-links,
+    .navbar-shop-button,
+    .navbar-account {
+        display: none;
+    }
+
+    .navbar-menu-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .navbar-mobile-menu {
+        display: block;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        padding: 12px 6% 25px;
+        background: #100D0F;
+        border-top: 1px solid #38272E;
+        border-bottom: 1px solid #38272E;
+    }
+
+    .navbar-actions {
+        gap: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .navbar {
+        padding: 17px 18px;
+    }
+
+    .navbar-scrolled {
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    .navbar-logo {
+        font-size: 19px;
+    }
+
+    .navbar-logo span {
+        font-size: 7px;
+    }
+
+    .navbar-cart span:not(.navbar-cart-count) {
+        display: none;
+    }
+}
+
+.navbar-auth-link {
+    color: #FFF9F5;
+    text-decoration: none;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.navbar-auth-link:hover {
+    color: #D99AA2;
+}
+
+.navbar-register-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 17px;
+    background: #A66B70;
+    color: #FFF9F5;
+    text-decoration: none;
+    font-size: 10px;
+    letter-spacing: 1.3px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.navbar-register-link:hover {
+    background: #D99AA2;
+    color: #100D0F;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 1100px) {
+    .navbar-auth-link,
+    .navbar-register-link {
+        display: none;
+    }
+}
+
+.navbar-profile-link {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #FFF9F5;
+    text-decoration: none;
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    transition: color 0.3s ease;
+}
+
+.navbar-profile-link:hover {
+    color: #D99AA2;
+}
+
+.navbar-logout-button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: transparent;
+    border: none;
+    color: #B9A6A8;
+    font-family: inherit;
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.navbar-logout-button:hover {
+    color: #D99AA2;
+}
+
+.navbar-mobile-logout {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+@media (max-width: 1100px) {
+    .navbar-profile-link,
+    .navbar-logout-button {
+        display: none;
+    }
+}

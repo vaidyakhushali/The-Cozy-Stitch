@@ -1,0 +1,146 @@
+
+/* WHY FLEURHOLLOW */
+
+.why-fleurhollow {
+  width: 100%;
+  padding: 115px 5%;
+  background: #1B1418;
+  color: #FFF9F5;
+}
+
+/* HEADING */
+
+.why-heading {
+  max-width: 750px;
+  margin: 0 auto 75px;
+  text-align: center;
+}
+
+.why-heading > span {
+  color: #D99AA2;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.why-heading h2 {
+  margin: 24px 0 20px;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(38px, 5vw, 65px);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.why-heading h2 em {
+  color: #D99AA2;
+  font-weight: 400;
+}
+
+.why-heading > p {
+  max-width: 480px;
+  margin: 0 auto;
+  color: #B9A6A8;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+/* FEATURE GRID */
+
+.why-features {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid #38272E;
+  border-bottom: 1px solid #38272E;
+}
+
+.why-feature {
+  padding: 38px 27px 42px;
+  border-right: 1px solid #38272E;
+  transition: background 0.4s ease;
+}
+
+.why-feature:last-child {
+  border-right: none;
+}
+
+.why-feature:hover {
+  background: rgba(217, 154, 162, 0.045);
+}
+
+.why-feature-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 55px;
+  color: #D99AA2;
+}
+
+.why-feature-top span {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #B9A6A8;
+}
+
+.why-feature h3 {
+  margin-bottom: 15px;
+  font-family: "Playfair Display", serif;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.why-feature p {
+  color: #B9A6A8;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+/* TABLET */
+
+@media (max-width: 1024px) {
+  .why-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .why-feature:nth-child(2) {
+    border-right: none;
+  }
+
+  .why-feature:nth-child(-n + 2) {
+    border-bottom: 1px solid #38272E;
+  }
+
+  .why-feature {
+    padding: 32px 25px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .why-fleurhollow {
+    padding: 75px 20px;
+  }
+
+  .why-heading {
+    margin-bottom: 45px;
+  }
+
+  .why-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .why-feature {
+    padding: 25px 15px;
+  }
+
+  .why-feature-top {
+    margin-bottom: 35px;
+  }
+
+  .why-feature h3 {
+    font-size: 18px;
+  }
+
+  .why-feature p {
+    font-size: 11px;
+  }
+}
