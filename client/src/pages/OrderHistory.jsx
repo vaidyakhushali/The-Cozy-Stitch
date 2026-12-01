@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -62,6 +63,7 @@ function OrderHistory() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [cancelingOrderId, setCancelingOrderId] = useState(null);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -70,20 +72,34 @@ function OrderHistory() {
   const [pageSize, setPageSize] = useState(5);
   const [currentPage, setCurrentPage] = useState(1);
 
+  // FETCH CUSTOMER ORDERS
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/orders");
+        const token = localStorage.getItem("token");
 
-        if (!response.ok) {
-          throw new Error("Unable to load your orders.");
+        if (!token) {
+          throw new Error("Please login to view your order history.");
         }
 
+        const response = await fetch("http://localhost:5000/api/orders", {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+
         const data = await response.json();
-        setOrders(data);
+
+        if (!response.ok) {
+          throw new Error(data.message || "Unable to load your orders.");
+        }
+
+        setOrders(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error("Order history error:", err);
-        setError("Unable to load orders. Please try again.");
+        setError(err.message || "Unable to load orders. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -91,6 +107,68 @@ function OrderHistory() {
 
     fetchOrders();
   }, []);
+
+  // CANCEL CUSTOMER ORDER
+  const handleCancelOrder = async (order) => {
+    const canCancel =
+      order.status === "Pending Payment" &&
+      order.payment_status !== "paid";
+
+    if (!canCancel || cancelingOrderId !== null) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Are you sure you want to cancel order #${order.order_number}? This action cannot be undone.`,
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      setCancelingOrderId(order.id);
+
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        throw new Error("Please login to cancel your order.");
+      }
+
+      const response = await fetch(
+        `http://localhost:5000/api/orders/${order.order_number || order.id}/cancel`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to cancel this order.");
+      }
+
+      // UPDATE ORDER STATUS IMMEDIATELY
+      setOrders((previousOrders) =>
+        previousOrders.map((item) =>
+          item.id === order.id
+            ? { ...item, status: "Cancelled" }
+            : item,
+        ),
+      );
+
+      window.alert("Your order has been cancelled successfully.");
+    } catch (err) {
+      console.error("Cancel Order Error:", err);
+      window.alert(err.message || "Unable to cancel your order.");
+    } finally {
+      setCancelingOrderId(null);
+    }
+  };
 
   const filteredOrders = useMemo(() => {
     let result = [...orders];
@@ -163,7 +241,10 @@ function OrderHistory() {
     return result;
   }, [orders, search, statusFilter, dateFilter, sortBy]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / pageSize));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredOrders.length / pageSize),
+  );
 
   const paginatedOrders = filteredOrders.slice(
     (currentPage - 1) * pageSize,
@@ -374,91 +455,112 @@ function OrderHistory() {
               <p>Try changing your search or filters.</p>
 
               <button className="history-reset-btn" onClick={resetFilters}>
-                CLEAR FILTERS 
+                CLEAR FILTERS
               </button>
             </motion.div>
           ) : (
             <>
               <motion.div className="history-orders" layout>
                 <AnimatePresence mode="popLayout">
-                  {paginatedOrders.map((order, index) => (
-                    <motion.article
-                      className="history-order-card"
-                      key={order.order_number || order.id}
-                      variants={cardVariants}
-                      initial="hidden"
-                      animate="visible"
-                      exit="exit"
-                      layout
-                      whileHover={{
-                        y: -7,
-                        borderColor: "#A66B70",
-                        transition: { duration: 0.3 },
-                      }}
-                    >
-                      <div className="history-order-top">
-                        <div>
-                          <span>ORDER NUMBER</span>
-                          <h3>#{order.order_number}</h3>
+                  {paginatedOrders.map((order, index) => {
+                    const canCancel =
+                      order.status === "Pending Payment" &&
+                      order.payment_status !== "paid";
+
+                    return (
+                      <motion.article
+                        className="history-order-card"
+                        key={order.order_number || order.id}
+                        variants={cardVariants}
+                        initial="hidden"
+                        animate="visible"
+                        exit="exit"
+                        layout
+                        whileHover={{
+                          y: -7,
+                          borderColor: "#A66B70",
+                          transition: { duration: 0.3 },
+                        }}
+                      >
+                        <div className="history-order-top">
+                          <div>
+                            <span>ORDER NUMBER</span>
+                            <h3>#{order.order_number}</h3>
+                          </div>
+
+                          <span
+                            className={`history-status history-status-${getStatusClass(
+                              order.status,
+                            )}`}
+                          >
+                            {order.status || "Pending"}
+                          </span>
                         </div>
 
-                        <span
-                          className={`history-status history-status-${getStatusClass(
-                            order.status,
-                          )}`}
-                        >
-                          {order.status || "Pending"}
-                        </span>
-                      </div>
+                        <div className="history-order-date">
+                          <CalendarDays size={15} />
 
-                      <div className="history-order-date">
-                        <CalendarDays size={15} />
+                          {order.created_at
+                            ? new Date(order.created_at).toLocaleDateString(
+                                "en-IN",
+                                {
+                                  day: "numeric",
+                                  month: "long",
+                                  year: "numeric",
+                                },
+                              )
+                            : "Date unavailable"}
+                        </div>
 
-                        {order.created_at
-                          ? new Date(order.created_at).toLocaleDateString(
-                              "en-IN",
-                              {
-                                day: "numeric",
-                                month: "long",
-                                year: "numeric",
-                              },
-                            )
-                          : "Date unavailable"}
-                      </div>
+                        <div className="history-order-products">
+                          {(order.items || []).map((item, itemIndex) => (
+                            <motion.div
+                              className="history-product"
+                              key={`${item.product_id}-${item.color}-${itemIndex}`}
+                              initial={{ opacity: 0, x: -15 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{
+                                delay: index * 0.08 + itemIndex * 0.06,
+                              }}
+                            >
+                              <img
+                                src={item.product_image}
+                                alt={item.product_name}
+                              />
 
-                      <div className="history-order-products">
-                        {(order.items || []).map((item, itemIndex) => (
-                          <motion.div
-                            className="history-product"
-                            key={`${item.product_id}-${item.color}-${itemIndex}`}
-                            initial={{ opacity: 0, x: -15 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{
-                              delay: index * 0.08 + itemIndex * 0.06,
-                            }}
-                          >
-                            <img
-                              src={item.product_image}
-                              alt={item.product_name}
-                            />
+                              <div>
+                                <strong>{item.product_name}</strong>
+                                <span>
+                                  {item.color || "Original"} · Qty{" "}
+                                  {item.quantity || 1}
+                                </span>
+                              </div>
+                            </motion.div>
+                          ))}
+                        </div>
 
-                            <div>
-                              <strong>{item.product_name}</strong>
-                              <span>
-                                {item.color || "Original"} · Qty{" "}
-                                {item.quantity || 1}
-                              </span>
-                            </div>
-                          </motion.div>
-                        ))}
-                      </div>
+                        <div className="history-order-bottom">
+                          <span>ORDER TOTAL</span>
+                          <strong>{formatPrice(order.total)}</strong>
+                        </div>
 
-                      <div className="history-order-bottom">
-                        <span>ORDER TOTAL</span>
-                        <strong>{formatPrice(order.total)}</strong>
-                      </div>
-                    </motion.article>
-                  ))}
+                        {canCancel && (
+                          <div className="history-cancel-wrapper">
+                            <button
+                              type="button"
+                              className="history-cancel-btn"
+                              onClick={() => handleCancelOrder(order)}
+                              disabled={cancelingOrderId !== null}
+                            >
+                              {cancelingOrderId === order.id
+                                ? "CANCELLING..."
+                                : "CANCEL ORDER"}
+                            </button>
+                          </div>
+                        )}
+                      </motion.article>
+                    );
+                  })}
                 </AnimatePresence>
               </motion.div>
 

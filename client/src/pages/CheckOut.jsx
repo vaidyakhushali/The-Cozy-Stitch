@@ -12,12 +12,14 @@ import {
   Mail,
   Phone,
   Gift,
+  CreditCard,
+  Banknote,
+  CheckCircle2,
 } from "lucide-react";
+
 import "../styles/Checkout.css";
 
 const API_URL = "http://localhost:5000/api";
-
-const createOrderNumber = () => `CS${Date.now().toString().slice(-8)}`;
 
 const getToday = () => {
   const today = new Date();
@@ -30,7 +32,6 @@ const getToday = () => {
 function Checkout() {
   const navigate = useNavigate();
 
-  // Check authentication
   const user = (() => {
     try {
       return JSON.parse(localStorage.getItem("user") || "null");
@@ -39,16 +40,27 @@ function Checkout() {
     }
   })();
 
-  const token = localStorage.getItem("token");
+  const token =
+    localStorage.getItem("token") ||
+    localStorage.getItem("authToken") ||
+    localStorage.getItem("TheCozyStitchToken");
 
   const isLoggedIn = Boolean(user && token);
 
-  const [cart] = useState(() =>
-    JSON.parse(localStorage.getItem("fleurhollowCart") || "[]")
-  );
+  const [cart] = useState(() => {
+    try {
+      return JSON.parse(
+        localStorage.getItem("TheCozyStitchCart") || "[]"
+      );
+    } catch {
+      return [];
+    }
+  });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+
+  const [paymentMethod, setPaymentMethod] = useState("stripe");
 
   const [formData, setFormData] = useState({
     fullName: user?.name || user?.fullName || "",
@@ -70,7 +82,8 @@ function Checkout() {
   };
 
   const getUnitPrice = (item) =>
-    Number(item.price || 0) + Number(item.giftAddonPrice || 0);
+    Number(item.price || 0) +
+    Number(item.giftAddonPrice || 0);
 
   const getOriginalUnitPrice = (item) =>
     Number(item.oldPrice || item.price || 0) +
@@ -78,13 +91,16 @@ function Checkout() {
 
   const subtotal = cart.reduce(
     (total, item) =>
-      total + getUnitPrice(item) * Number(item.quantity || 1),
+      total +
+      getUnitPrice(item) * Number(item.quantity || 1),
     0
   );
 
   const originalTotal = cart.reduce(
     (total, item) =>
-      total + getOriginalUnitPrice(item) * Number(item.quantity || 1),
+      total +
+      getOriginalUnitPrice(item) *
+        Number(item.quantity || 1),
     0
   );
 
@@ -93,10 +109,26 @@ function Checkout() {
   const formatPrice = (price) =>
     `₹${Number(price).toLocaleString("en-IN")}`;
 
+  const handleAuthError = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("TheCozyStitchToken");
+    localStorage.removeItem("user");
+
+    window.dispatchEvent(new Event("authChanged"));
+
+    navigate("/login", {
+      state: { from: "/checkout" },
+    });
+  };
+
+  // ==========================================
+  // PLACE ORDER
+  // ==========================================
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Never allow guest checkout
     if (!isLoggedIn) {
       navigate("/login", {
         state: { from: "/checkout" },
@@ -114,85 +146,123 @@ function Checkout() {
     setSubmitError("");
 
     try {
-      const orderNumber = createOrderNumber();
+      // STEP 1: CREATE ORDER IN MYSQL
 
-      const response = await fetch(`${API_URL}/orders`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          orderNumber,
-          customer: formData,
-          items: cart,
-          subtotal,
-          savings,
-          total: subtotal,
-        }),
-      });
+      const orderResponse = await fetch(
+        `${API_URL}/orders`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            customer: formData,
+            items: cart,
+            subtotal,
+            savings,
+            total: subtotal,
+            paymentMethod,
+          }),
+        }
+      );
 
-      const result = await response.json();
+      const orderResult = await orderResponse.json();
 
-      if (response.status === 401 || response.status === 403) {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
+      if (
+        orderResponse.status === 401 ||
+        orderResponse.status === 403
+      ) {
+        handleAuthError();
+        return;
+      }
 
-        window.dispatchEvent(new Event("authChanged"));
+      if (!orderResponse.ok) {
+        throw new Error(
+          orderResult.message ||
+            "Unable to create your order."
+        );
+      }
 
-        navigate("/login", {
-          state: { from: "/checkout" },
-        });
+      if (!orderResult.orderId) {
+        throw new Error(
+          "Order was created, but the server did not return an order ID."
+        );
+      }
+
+      // ==========================================
+      // STEP 2: CASH ON DELIVERY
+      // ==========================================
+
+      if (paymentMethod === "cod") {
+        navigate(
+          `/order-success?order_id=${orderResult.orderId}&method=cod`,
+          { replace: true }
+        );
 
         return;
       }
 
-      if (!response.ok) {
-        throw new Error(result.message || "Unable to place your order.");
+      // ==========================================
+      // STEP 3: STRIPE ONLINE PAYMENT
+      // ==========================================
+
+      const paymentResponse = await fetch(
+        `${API_URL}/payments/create-checkout-session`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            orderId: orderResult.orderId,
+          }),
+        }
+      );
+
+      const paymentResult = await paymentResponse.json();
+
+      if (
+        paymentResponse.status === 401 ||
+        paymentResponse.status === 403
+      ) {
+        handleAuthError();
+        return;
       }
 
-      const checkoutData = {
-        orderId: result.orderId,
-        orderNumber: result.orderNumber,
-        customer: formData,
-        items: cart,
-        subtotal: result.subtotal,
-        savings: result.savings,
-        total: result.total,
-        status: result.status || "Pending Payment",
-        createdAt: new Date().toISOString(),
-      };
+      if (!paymentResponse.ok) {
+        throw new Error(
+          paymentResult.message ||
+            "Unable to start payment. Please try again."
+        );
+      }
 
-      localStorage.setItem(
-        "fleurhollowCheckout",
-        JSON.stringify(checkoutData)
-      );
+      if (!paymentResult.url) {
+        throw new Error(
+          "Stripe did not return a checkout URL."
+        );
+      }
 
-      const previousOrders = JSON.parse(
-        localStorage.getItem("fleurhollowOrders") || "[]"
-      );
+      // STEP 4: REDIRECT TO STRIPE
 
-      localStorage.setItem(
-        "fleurhollowOrders",
-        JSON.stringify([checkoutData, ...previousOrders])
-      );
-
-      localStorage.removeItem("fleurhollowCart");
-
-      window.dispatchEvent(new Event("fleurhollowCartUpdated"));
-
-      navigate("/order-success");
+      window.location.assign(paymentResult.url);
     } catch (error) {
       console.error("Checkout error:", error);
+
       setSubmitError(
-        error.message || "Something went wrong. Please try again."
+        error.message ||
+          "Something went wrong. Please try again."
       );
-    } finally {
+
       setIsSubmitting(false);
     }
   };
 
-  // Guest protection
+  // ==========================================
+  // LOGIN REQUIRED
+  // ==========================================
+
   if (!isLoggedIn) {
     return (
       <main className="checkout-empty">
@@ -214,12 +284,15 @@ function Checkout() {
         </Link>
 
         <p style={{ marginTop: "18px" }}>
-          New to The Cozy Stitch?{" "}
           <Link to="/register">Create an account</Link>
         </p>
       </main>
     );
   }
+
+  // ==========================================
+  // EMPTY CART
+  // ==========================================
 
   if (cart.length === 0) {
     return (
@@ -240,17 +313,17 @@ function Checkout() {
     );
   }
 
+  // ==========================================
+  // CHECKOUT PAGE
+  // ==========================================
+
   return (
     <main className="checkout-page">
       <header className="checkout-header">
         <Link to="/cart" className="checkout-back">
           <ArrowLeft size={16} />
           BACK TO BAG
-        </Link>
-
-        <Link to="/" className="checkout-brand">
-          THE COZY STITCH
-        </Link>
+        </Link> 
 
         <span className="checkout-secure">
           <ShoppingBag size={15} />
@@ -275,12 +348,18 @@ function Checkout() {
         </motion.h1>
 
         <p>
-          A few little details before your handmade treasures head your way.
+          A few little details before your handmade treasures
+          head your way.
         </p>
       </section>
 
-      <form className="checkout-layout" onSubmit={handleSubmit}>
+      <form
+        className="checkout-layout"
+        onSubmit={handleSubmit}
+      >
         <section className="checkout-form-section">
+          {/* CONTACT INFORMATION */}
+
           <div className="checkout-section-title">
             <span>01</span>
             <div>
@@ -291,7 +370,10 @@ function Checkout() {
 
           <div className="checkout-input-grid">
             <div className="checkout-field full-width">
-              <label><User size={14} /> FULL NAME</label>
+              <label>
+                <User size={14} /> FULL NAME
+              </label>
+
               <input
                 type="text"
                 name="fullName"
@@ -304,7 +386,10 @@ function Checkout() {
             </div>
 
             <div className="checkout-field">
-              <label><Mail size={14} /> EMAIL ADDRESS</label>
+              <label>
+                <Mail size={14} /> EMAIL ADDRESS
+              </label>
+
               <input
                 type="email"
                 name="email"
@@ -317,7 +402,10 @@ function Checkout() {
             </div>
 
             <div className="checkout-field">
-              <label><Phone size={14} /> PHONE NUMBER</label>
+              <label>
+                <Phone size={14} /> PHONE NUMBER
+              </label>
+
               <input
                 type="tel"
                 name="phone"
@@ -332,17 +420,24 @@ function Checkout() {
             </div>
           </div>
 
+          {/* DELIVERY DETAILS */}
+
           <div className="checkout-section-title address-title">
             <span>02</span>
             <div>
               <h2>Delivery Details</h2>
-              <p>Where should we send your handmade pieces?</p>
+              <p>
+                Where should we send your handmade pieces?
+              </p>
             </div>
           </div>
 
           <div className="checkout-input-grid">
             <div className="checkout-field full-width">
-              <label><MapPin size={14} /> STREET ADDRESS</label>
+              <label>
+                <MapPin size={14} /> STREET ADDRESS
+              </label>
+
               <textarea
                 name="address"
                 placeholder="House number, street, area..."
@@ -355,6 +450,7 @@ function Checkout() {
 
             <div className="checkout-field">
               <label>CITY</label>
+
               <input
                 type="text"
                 name="city"
@@ -368,6 +464,7 @@ function Checkout() {
 
             <div className="checkout-field">
               <label>STATE</label>
+
               <input
                 type="text"
                 name="state"
@@ -381,6 +478,7 @@ function Checkout() {
 
             <div className="checkout-field full-width">
               <label>PINCODE</label>
+
               <input
                 type="text"
                 name="pincode"
@@ -395,6 +493,8 @@ function Checkout() {
             </div>
           </div>
 
+          {/* DELIVERY PREFERENCE */}
+
           <div className="checkout-section-title address-title">
             <span>03</span>
             <div>
@@ -404,7 +504,11 @@ function Checkout() {
           </div>
 
           <div className="checkout-field">
-            <label><CalendarDays size={14} /> PREFERRED DELIVERY DATE</label>
+            <label>
+              <CalendarDays size={14} />
+              PREFERRED DELIVERY DATE
+            </label>
+
             <input
               type="date"
               name="deliveryDate"
@@ -415,16 +519,21 @@ function Checkout() {
             />
           </div>
 
+          {/* ORDER NOTE */}
+
           <div className="checkout-section-title address-title">
             <span>04</span>
             <div>
               <h2>A Little Note</h2>
-              <p>Anything else we should know about your order?</p>
+              <p>
+                Anything else we should know about your order?
+              </p>
             </div>
           </div>
 
           <div className="checkout-field">
             <label>ORDER NOTE (OPTIONAL)</label>
+
             <textarea
               name="message"
               placeholder="Share any special instructions with us..."
@@ -434,20 +543,32 @@ function Checkout() {
           </div>
         </section>
 
+        {/* ORDER SUMMARY */}
+
         <aside className="checkout-summary">
-          <span className="summary-eyebrow">MADE WITH LOVE</span>
+          <span className="summary-eyebrow">
+            MADE WITH LOVE
+          </span>
+
           <h2>Your Order</h2>
 
           <div className="checkout-products">
             {cart.map((item, index) => {
               const quantity = Number(item.quantity || 1);
-              const giftAddon = Number(item.giftAddonPrice || 0);
-              const itemTotal = getUnitPrice(item) * quantity;
+              const giftAddon = Number(
+                item.giftAddonPrice || 0
+              );
+
+              const itemTotal =
+                getUnitPrice(item) * quantity;
 
               return (
                 <div
                   className="checkout-product"
-                  key={item.cartItemId || `${item.id}-${item.color}-${index}`}
+                  key={
+                    item.cartItemId ||
+                    `${item.id}-${item.color}-${index}`
+                  }
                 >
                   <div className="checkout-product-image">
                     <img src={item.image} alt={item.name} />
@@ -456,23 +577,56 @@ function Checkout() {
 
                   <div className="checkout-product-info">
                     <h3>{item.name}</h3>
-                    <p>Colour: {item.color || "Original"}</p>
-                    <strong>{formatPrice(itemTotal)}</strong>
+
+                    <p>
+                      Colour: {item.color || "Original"}
+                    </p>
+
+                    <strong>
+                      {formatPrice(itemTotal)}
+                    </strong>
 
                     {giftAddon > 0 && (
                       <p className="checkout-gift-addon">
-                        Gift extras: {formatPrice(giftAddon * quantity)}
+                        Gift extras:{" "}
+                        {formatPrice(giftAddon * quantity)}
                       </p>
                     )}
 
                     {item.recipientName && (
                       <div className="checkout-gift-details">
-                        <p><Gift size={13} /> Personalised Gift</p>
-                        <span>Recipient: {item.recipientName}</span>
-                        {item.giftOccasion && <span>Occasion: {item.giftOccasion}</span>}
-                        {item.giftMessage && <span>Gift message: {item.giftMessage}</span>}
-                        {item.greetingCard && <span>Card: {item.greetingCard}</span>}
-                        {item.wrapping && <span>Wrapping: {item.wrapping}</span>}
+                        <p>
+                          <Gift size={13} />
+                          Personalised Gift
+                        </p>
+
+                        <span>
+                          Recipient: {item.recipientName}
+                        </span>
+
+                        {item.giftOccasion && (
+                          <span>
+                            Occasion: {item.giftOccasion}
+                          </span>
+                        )}
+
+                        {item.giftMessage && (
+                          <span>
+                            Gift message: {item.giftMessage}
+                          </span>
+                        )}
+
+                        {item.greetingCard && (
+                          <span>
+                            Card: {item.greetingCard}
+                          </span>
+                        )}
+
+                        {item.wrapping && (
+                          <span>
+                            Wrapping: {item.wrapping}
+                          </span>
+                        )}
                       </div>
                     )}
                   </div>
@@ -511,8 +665,80 @@ function Checkout() {
             Inclusive of applicable taxes
           </p>
 
+          {/* PAYMENT METHOD */}
+
+          <div className="checkout-payment-section">
+            <h3>05 · Payment Method</h3>
+
+            <p>Choose how you would like to pay.</p>
+
+            <label
+              className={`checkout-payment-option ${
+                paymentMethod === "stripe" ? "selected" : ""
+              }`}
+            >
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="stripe"
+                checked={paymentMethod === "stripe"}
+                onChange={() => setPaymentMethod("stripe")}
+              />
+
+              <CreditCard size={21} />
+
+              <span>
+                <strong>Pay Online</strong>
+                <small>
+                  Secure payment through Stripe
+                </small>
+              </span>
+
+              {paymentMethod === "stripe" && (
+                <CheckCircle2 size={18} />
+              )}
+            </label>
+
+            <label
+              className={`checkout-payment-option ${
+                paymentMethod === "cod" ? "selected" : ""
+              }`}
+            >
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="cod"
+                checked={paymentMethod === "cod"}
+                onChange={() => setPaymentMethod("cod")}
+              />
+
+              <Banknote size={21} />
+
+              <span>
+                <strong>Cash on Delivery</strong>
+                <small>
+                  Pay when your order arrives
+                </small>
+              </span>
+
+              {paymentMethod === "cod" && (
+                <CheckCircle2 size={18} />
+              )}
+            </label>
+          </div>
+
+          {paymentMethod === "cod" && (
+            <p className="checkout-cod-note">
+              You will pay {formatPrice(subtotal)} when your
+              order is delivered. No online payment is required
+              now.
+            </p>
+          )}
+
           {submitError && (
-            <p className="checkout-error">{submitError}</p>
+            <p className="checkout-error">
+              {submitError}
+            </p>
           )}
 
           <button
@@ -520,12 +746,18 @@ function Checkout() {
             className="checkout-place-order"
             disabled={isSubmitting}
           >
-            {isSubmitting ? "PLACING YOUR ORDER..." : "PLACE ORDER"}
+            {isSubmitting
+              ? "PLACING YOUR ORDER..."
+              : paymentMethod === "cod"
+                ? "PLACE ORDER"
+                : "PROCEED TO PAYMENT"}
+
             {!isSubmitting && <ArrowRight size={17} />}
           </button>
 
           <p className="checkout-note">
-            ✦ Every stitch is made with care. Every order is packed with love.
+            ✦ Every stitch is made with care. Every order is
+            packed with love.
           </p>
         </aside>
       </form>

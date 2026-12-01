@@ -17,15 +17,15 @@ function Cart() {
   const navigate = useNavigate();
 
   const [cart, setCart] = useState(() =>
-    JSON.parse(localStorage.getItem("fleurhollowCart") || "[]"),
+    JSON.parse(localStorage.getItem("TheCozyStitchCart") || "[]"),
   );
 
   const saveCart = (updatedCart) => {
     setCart(updatedCart);
 
-    localStorage.setItem("fleurhollowCart", JSON.stringify(updatedCart));
+    localStorage.setItem("TheCozyStitchCart", JSON.stringify(updatedCart));
 
-    window.dispatchEvent(new Event("fleurhollowCartUpdated"));
+    window.dispatchEvent(new Event("TheCozyStitchCartUpdated"));
   };
 
   const increaseQuantity = (cartItemId, id, color) => {

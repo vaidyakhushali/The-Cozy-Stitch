@@ -1,7 +1,7 @@
 
-/* WHY FLEURHOLLOW */
+/* WHY TheCozyStitch */
 
-.why-fleurhollow {
+.why-TheCozyStitch {
   width: 100%;
   padding: 115px 5%;
   background: #1B1418;
@@ -116,7 +116,7 @@
 /* MOBILE */
 
 @media (max-width: 600px) {
-  .why-fleurhollow {
+  .why-TheCozyStitch {
     padding: 75px 20px;
   }
 

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence} from "framer-motion";
 
 import Hero from "./components/Hero";
 import Shop from "./components/Shop";
@@ -17,7 +17,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminProducts from "./pages/AdminProducts";
 import Collections from "./pages/Collections";
 import FeaturedCollections from "./components/FeaturedCollections";
-import WhyFleurhollow from "./components/WhyFleurHollow";
+import WhyTheCozyStitch from "./components/WhyTheCozyStitch";
 import Newsletter from "./components/Newsletter";
 import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
@@ -30,26 +30,14 @@ function Home() {
       <Hero />
       <ShopByFeeling />
       <FeaturedCollections />
-      <WhyFleurhollow />
+      <WhyTheCozyStitch />
       <Newsletter />
     </>
   );
 }
 
 function PageTransition({ children }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 22, filter: "blur(5px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      exit={{ opacity: 0, y: -15, filter: "blur(4px)" }}
-      transition={{
-        duration: 0.55,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className="page-transition">{children}</div>;
 }
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -76,7 +64,7 @@ function AnimatedRoutes() {
 
       {!isAuthPage && <ScrollProgress />}
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="sync" initial={false}>
         <Routes location={location} key={location.pathname}>
           <Route
             path="/"

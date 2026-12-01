@@ -23,7 +23,6 @@ async function connectDB() {
     connection = await db.getConnection();
 
     await connection.ping();
-
     console.log("The Cozy Stitch MySQL database connected successfully.");
 
     return true;

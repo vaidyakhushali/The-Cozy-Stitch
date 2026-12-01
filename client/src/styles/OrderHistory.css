@@ -697,3 +697,62 @@
         transition-duration: 0.01ms !important;
     }
 }
+
+/* ==========================================
+   CANCEL ORDER BUTTON
+========================================== */
+
+.history-cancel-wrapper {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(166, 107, 112, 0.18);
+}
+
+.history-cancel-btn {
+  min-width: 155px;
+  padding: 12px 22px;
+  border: 1px solid #a66b70;
+  border-radius: 3px;
+  background: transparent;
+  color: #a66b70;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  cursor: pointer;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.history-cancel-btn:hover:not(:disabled) {
+  background: #a66b70;
+  border-color: #a66b70;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(166, 107, 112, 0.18);
+}
+
+.history-cancel-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.history-cancel-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .history-cancel-wrapper {
+    justify-content: stretch;
+  }
+
+  .history-cancel-btn {
+    width: 100%;
+  }
+}

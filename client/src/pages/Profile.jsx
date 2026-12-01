@@ -21,11 +21,11 @@ import "../styles/Profile.css";
 function Profile() {
   const [profile, setProfile] = useState(() => {
     const checkout = JSON.parse(
-      localStorage.getItem("fleurhollowCheckout") || "null",
+      localStorage.getItem("TheCozyStitchCheckout") || "null",
     );
 
     const savedProfile = JSON.parse(
-      localStorage.getItem("fleurhollowProfile") || "null",
+      localStorage.getItem("TheCozyStitchProfile") || "null",
     );
 
     return {
@@ -43,7 +43,7 @@ function Profile() {
 
   const [saved, setSaved] = useState(false);
 
-  const orders = JSON.parse(localStorage.getItem("fleurhollowOrders") || "[]");
+  const orders = JSON.parse(localStorage.getItem("TheCozyStitchOrders") || "[]");
 
   const totalSpent = orders.reduce(
     (total, order) => total + Number(order.total || 0),
@@ -67,7 +67,7 @@ function Profile() {
   const handleSave = (e) => {
     e.preventDefault();
 
-    localStorage.setItem("fleurhollowProfile", JSON.stringify(profile));
+    localStorage.setItem("TheCozyStitchProfile", JSON.stringify(profile));
 
     setSaved(true);
   };

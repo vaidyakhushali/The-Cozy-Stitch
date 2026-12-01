@@ -35,6 +35,8 @@ function AdminProducts() {
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState(emptyForm);
 
+  const getToken = () => localStorage.getItem("token");
+
   const loadProducts = useCallback(async () => {
     try {
       const response = await fetch(`${API_URL}/products`);
@@ -58,6 +60,7 @@ function AdminProducts() {
     const initializeProducts = async () => {
       try {
         const data = await loadProducts();
+
         if (!cancelled) {
           setProducts(data);
         }
@@ -69,6 +72,7 @@ function AdminProducts() {
     };
 
     initializeProducts();
+
     return () => {
       cancelled = true;
     };
@@ -117,6 +121,14 @@ function AdminProducts() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const token = getToken();
+
+    if (!token) {
+      alert("Please log in again as an administrator.");
+      return;
+    }
+
     setSaving(true);
 
     const productData = {
@@ -137,6 +149,7 @@ function AdminProducts() {
           method: editingId ? "PUT" : "POST",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(productData),
         }
@@ -171,9 +184,19 @@ function AdminProducts() {
 
     if (!confirmDelete) return;
 
+    const token = getToken();
+
+    if (!token) {
+      alert("Please log in again as an administrator.");
+      return;
+    }
+
     try {
       const response = await fetch(`${API_URL}/products/${id}`, {
         method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       });
 
       const data = await response.json().catch(() => ({}));
@@ -198,9 +221,9 @@ function AdminProducts() {
 
   return (
     <div className="admin-products-page">
-      {/* SIDEBAR */}
       <aside className="admin-products-sidebar">
         <Link to="/" className="admin-products-brand">
+          THE COZY STITCH
         </Link>
 
         <p className="admin-sidebar-label">MANAGEMENT STUDIO</p>
@@ -231,7 +254,6 @@ function AdminProducts() {
         </div>
       </aside>
 
-      {/* MAIN CONTENT */}
       <main className="admin-products-main">
         <motion.header
           className="admin-products-header"
@@ -261,7 +283,6 @@ function AdminProducts() {
           </button>
         </motion.header>
 
-        {/* ADD / EDIT FORM */}
         <AnimatePresence>
           {showForm && (
             <motion.form
@@ -274,7 +295,9 @@ function AdminProducts() {
               <div className="admin-form-heading">
                 <div>
                   <span className="admin-eyebrow">
-                    {editingId ? "REFINE YOUR CREATION" : "A NEW LITTLE CREATION"}
+                    {editingId
+                      ? "REFINE YOUR CREATION"
+                      : "A NEW LITTLE CREATION"}
                   </span>
 
                   <h2>
@@ -303,7 +326,7 @@ function AdminProducts() {
 
                 <input
                   name="category"
-                  placeholder="Category (Flowers, Bags, Keychains...)"
+                  placeholder="Category (Bags, Keychains, Flowers...)"
                   value={formData.category}
                   onChange={handleChange}
                   required
@@ -353,6 +376,7 @@ function AdminProducts() {
                   onChange={handleChange}
                   required
                   min="0"
+                  step="1"
                 />
               </div>
 
@@ -379,7 +403,6 @@ function AdminProducts() {
           )}
         </AnimatePresence>
 
-        {/* PRODUCT COLLECTION */}
         <section className="admin-products-section">
           <div className="admin-products-section-heading">
             <div>

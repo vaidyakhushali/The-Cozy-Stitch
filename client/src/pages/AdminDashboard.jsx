@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -11,11 +10,11 @@ import {
   Plus,
   ArrowUpRight,
   Heart,
-  RefreshCw,
   Clock,
   CheckCircle,
   AlertCircle,
 } from "lucide-react";
+
 import "../styles/AdminDashboard.css";
 
 const API_URL = "http://localhost:5000/api";
@@ -54,13 +53,24 @@ function AdminDashboard() {
   const [statusMessage, setStatusMessage] = useState("");
   const [statusError, setStatusError] = useState(false);
 
+  // FETCH DASHBOARD DATA
   const fetchDashboardData = async (showLoading = true) => {
     if (showLoading) setLoading(true);
 
     try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        throw new Error("Please log in again.");
+      }
+
       const [productsResponse, ordersResponse] = await Promise.all([
         fetch(`${API_URL}/products`),
-        fetch(`${API_URL}/orders`),
+        fetch(`${API_URL}/orders`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }),
       ]);
 
       if (!productsResponse.ok) {
@@ -93,6 +103,7 @@ function AdminDashboard() {
     return () => clearTimeout(timerId);
   }, []);
 
+  // UPDATE ORDER STATUS
   const handleStatusChange = async (order, newStatus) => {
     const orderId = order.id || order.order_number;
 
@@ -107,9 +118,12 @@ function AdminDashboard() {
         `${API_URL}/orders/${encodeURIComponent(orderId)}/status`,
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
           body: JSON.stringify({ status: newStatus }),
-        }
+        },
       );
 
       const data = await response.json();
@@ -122,12 +136,12 @@ function AdminDashboard() {
         previousOrders.map((item) =>
           String(item.id || item.order_number) === String(orderId)
             ? { ...item, status: newStatus }
-            : item
-        )
+            : item,
+        ),
       );
 
       setStatusMessage(
-        `Order #${order.order_number || order.id} updated to ${newStatus}.`
+        `Order #${order.order_number || order.id} updated to ${newStatus}.`,
       );
     } catch (err) {
       console.error("Status update error:", err);
@@ -138,13 +152,14 @@ function AdminDashboard() {
     }
   };
 
+  // DASHBOARD STATISTICS
   const totalRevenue = orders.reduce(
     (total, order) => total + Number(order.total || 0),
-    0
+    0,
   );
 
   const uniqueCustomers = new Set(
-    orders.map((order) => order.email?.toLowerCase()).filter(Boolean)
+    orders.map((order) => order.email?.toLowerCase()).filter(Boolean),
   ).size;
 
   const stats = [
@@ -174,13 +189,16 @@ function AdminDashboard() {
     },
   ];
 
+  // FORMAT PRICE
   const formatPrice = (price) =>
     `₹${Number(price || 0).toLocaleString("en-IN")}`;
 
+  // FORMAT DATE
   const formatDate = (date) => {
     if (!date) return "-";
 
     const parsedDate = new Date(date);
+
     if (Number.isNaN(parsedDate.getTime())) return "-";
 
     return parsedDate.toLocaleDateString("en-IN", {
@@ -190,6 +208,7 @@ function AdminDashboard() {
     });
   };
 
+  // STATUS COLORS
   const getStatusClass = (status) => {
     const value = String(status || "").toLowerCase();
 
@@ -203,10 +222,7 @@ function AdminDashboard() {
   };
 
   const recentOrders = [...orders]
-    .sort(
-      (a, b) =>
-        new Date(b.created_at || 0) - new Date(a.created_at || 0)
-    )
+    .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
     .slice(0, 8);
 
   const latestProducts = [...products].slice(0, 4);
@@ -218,9 +234,8 @@ function AdminDashboard() {
       initial="hidden"
       animate="visible"
     >
+      {/* SIDEBAR */}
       <aside className="admin-sidebar">
-        
-
         <div className="admin-menu-title">MAIN MENU</div>
 
         <a href="#overview" className="admin-menu-link active">
@@ -249,7 +264,9 @@ function AdminDashboard() {
         </div>
       </aside>
 
+      {/* MAIN DASHBOARD */}
       <section className="admin-main" id="overview">
+        {/* TOP BAR */}
         <motion.header className="admin-topbar" variants={itemVariants}>
           <div>
             <span>WELCOME BACK</span>
@@ -259,19 +276,6 @@ function AdminDashboard() {
           </div>
 
           <div className="admin-topbar-actions">
-            <button
-              className="admin-refresh-btn"
-              onClick={() => fetchDashboardData()}
-              disabled={loading}
-              title="Refresh dashboard"
-            >
-              <RefreshCw
-                size={16}
-                className={loading ? "refresh-spinning" : ""}
-              />
-              REFRESH
-            </button>
-
             <Link to="/" className="admin-store-btn">
               VIEW STORE
               <ArrowUpRight size={16} />
@@ -279,6 +283,7 @@ function AdminDashboard() {
           </div>
         </motion.header>
 
+        {/* INTRO */}
         <motion.div className="admin-intro" variants={itemVariants}>
           <div>
             <h2>Your handmade world at a glance.</h2>
@@ -294,6 +299,7 @@ function AdminDashboard() {
           </span>
         </motion.div>
 
+        {/* ERROR MESSAGE */}
         {error && (
           <motion.div
             className="admin-dashboard-error"
@@ -301,12 +307,11 @@ function AdminDashboard() {
             animate={{ opacity: 1, y: 0 }}
           >
             <p>{error}</p>
-            <button onClick={() => fetchDashboardData()}>
-              TRY AGAIN
-            </button>
+            <button onClick={() => fetchDashboardData()}>TRY AGAIN</button>
           </motion.div>
         )}
 
+        {/* STATISTICS */}
         <motion.div className="admin-stats" variants={itemVariants}>
           {stats.map((stat) => {
             const Icon = stat.icon;
@@ -324,9 +329,7 @@ function AdminDashboard() {
                 </div>
 
                 <h3>{loading ? "..." : stat.value}</h3>
-                <p className="admin-stat-description">
-                  {stat.description}
-                </p>
+                <p className="admin-stat-description">{stat.description}</p>
               </motion.div>
             );
           })}
@@ -349,11 +352,10 @@ function AdminDashboard() {
           </Link>
         </motion.div>
 
+        {/* STATUS UPDATE MESSAGE */}
         {statusMessage && (
           <motion.div
-            className={`admin-status-message ${
-              statusError ? "error" : ""
-            }`}
+            className={`admin-status-message ${statusError ? "error" : ""}`}
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
           >
@@ -362,10 +364,12 @@ function AdminDashboard() {
             ) : (
               <CheckCircle size={17} />
             )}
+
             {statusMessage}
           </motion.div>
         )}
 
+        {/* ORDERS TABLE */}
         <motion.div className="admin-orders-table" variants={itemVariants}>
           {loading ? (
             <div className="admin-empty">
@@ -388,7 +392,8 @@ function AdminDashboard() {
                     <th>CUSTOMER</th>
                     <th>DATE</th>
                     <th>AMOUNT</th>
-                    <th>STATUS</th>
+                    <th>PAYMENT</th>
+                    <th>ORDER STATUS</th>
                     <th>UPDATE STATUS</th>
                   </tr>
                 </thead>
@@ -404,25 +409,68 @@ function AdminDashboard() {
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 0.4 }}
                       >
+                        {/* ORDER ID */}
                         <td>#{order.order_number || order.id}</td>
-                        <td>{order.full_name || "Customer"}</td>
-                        <td>{formatDate(order.created_at)}</td>
-                        <td>{formatPrice(order.total)}</td>
 
+                        {/* CUSTOMER */}
+                        <td>{order.full_name || "Customer"}</td>
+
+                        {/* DATE */}
+                        <td>{formatDate(order.created_at)}</td>
+
+                        {/* AMOUNT */}
+                        <td>
+                          <strong>{formatPrice(order.total)}</strong>
+                        </td>
+
+                        {/* PAYMENT STATUS */}
+                        <td>
+                          <span
+                            className={`admin-order-status ${
+                              order.payment_status === "paid"
+                                ? "delivered"
+                                : "pending"
+                            }`}
+                          >
+                            {order.payment_status === "paid"
+                              ? "Payment Completed"
+                              : order.payment_status === "failed"
+                                ? "Payment Failed"
+                                : order.payment_status === "expired"
+                                  ? "Payment Expired"
+                                  : "Payment Pending"}
+                          </span>
+
+                          <small
+                            style={{
+                              display: "block",
+                              marginTop: "6px",
+                              color: "#B9A6A8",
+                              fontSize: "10px",
+                            }}
+                          >
+                            {order.payment_method === "cod"
+                              ? "Cash on Delivery"
+                              : "Online Payment"}
+                          </small>
+                        </td>
+
+                        {/* ORDER STATUS */}
                         <td>
                           <span
                             className={`admin-order-status ${getStatusClass(
-                              order.status
+                              order.status,
                             )}`}
                           >
                             {order.status || "Pending Payment"}
                           </span>
                         </td>
 
+                        {/* UPDATE STATUS */}
                         <td>
                           <select
                             className={`admin-status-select ${getStatusClass(
-                              order.status
+                              order.status,
                             )}`}
                             value={order.status || "Pending Payment"}
                             disabled={updatingOrderId === orderId}
@@ -452,7 +500,7 @@ function AdminDashboard() {
           )}
         </motion.div>
 
-        {/* LATEST PRODUCTS */}
+        {/* LATEST PRODUCTS HEADING */}
         <motion.div
           className="admin-section-heading"
           id="products"
@@ -469,10 +517,9 @@ function AdminDashboard() {
           </Link>
         </motion.div>
 
+        {/* LATEST PRODUCTS */}
         {loading ? (
-          <div className="admin-product-loading">
-            Loading your creations...
-          </div>
+          <div className="admin-product-loading">Loading your creations...</div>
         ) : latestProducts.length === 0 ? (
           <div className="admin-product-empty">
             <Package size={30} />
@@ -508,9 +555,7 @@ function AdminDashboard() {
                       </div>
                     )}
 
-                    <span className="admin-product-number">
-                      0{index + 1}
-                    </span>
+                    <span className="admin-product-number">0{index + 1}</span>
                   </div>
 
                   <div className="admin-product-card-info">
@@ -522,9 +567,9 @@ function AdminDashboard() {
 
                     <div className="admin-product-card-bottom">
                       <strong>{formatPrice(product.price)}</strong>
+
                       <span>
-                        {product.stock !== undefined &&
-                        product.stock !== null
+                        {product.stock !== undefined && product.stock !== null
                           ? `${product.stock} in stock`
                           : "Stock not specified"}
                       </span>
@@ -536,6 +581,7 @@ function AdminDashboard() {
           </motion.div>
         )}
 
+        {/* INVENTORY INFORMATION */}
         <motion.div
           className="admin-product-info"
           variants={itemVariants}
@@ -549,6 +595,7 @@ function AdminDashboard() {
                 ? "Loading products..."
                 : `${products.length} creations in your collection`}
             </strong>
+
             <p>Manage your crochet creations, prices and availability.</p>
           </div>
 
@@ -558,6 +605,7 @@ function AdminDashboard() {
           </Link>
         </motion.div>
 
+        {/* FOOTER */}
         <footer className="admin-dashboard-footer">
           MADE WITH LOVE, STITCH BY STITCH <Heart size={13} />
         </footer>

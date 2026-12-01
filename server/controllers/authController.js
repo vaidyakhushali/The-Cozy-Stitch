@@ -105,7 +105,7 @@ exports.login = async (req, res) => {
             });
         }
 
-        const cleanEmail = email.trim().toLowerCase();
+        const cleanEmail = email.trim().toLowerCase(); 
 
         if (!cleanEmail) {
             return res.status(400).json({

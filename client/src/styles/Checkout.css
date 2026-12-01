@@ -691,3 +691,112 @@
     }
 }
 
+/* =========================================
+   PAYMENT METHOD — THE COZY STITCH
+========================================= */
+
+.checkout-payment-section {
+    margin-top: 30px;
+}
+
+.checkout-payment-section h3 {
+    margin: 0 0 18px;
+    color: #FFF9F5;
+    font-family: "Playfair Display", serif;
+    font-size: 19px;
+    font-weight: 400;
+}
+
+.checkout-payment-option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+    padding: 17px;
+    border: 1px solid #49343D;
+    border-radius: 4px;
+    background: #160F13;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.checkout-payment-option:hover {
+    border-color: #A66B70;
+    background: #21171C;
+}
+
+.checkout-payment-option.selected {
+    border-color: #D99AA2;
+    background: rgba(217, 154, 162, 0.08);
+    box-shadow: 0 0 0 1px rgba(217, 154, 162, 0.12);
+}
+
+.checkout-payment-option input[type="radio"] {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    margin: 0;
+    accent-color: #D99AA2;
+    cursor: pointer;
+}
+
+.checkout-payment-option > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.checkout-payment-option strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #FFF9F5;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.checkout-payment-option p {
+    margin: 0;
+    color: #B9A6A8;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.checkout-payment-option svg {
+    flex-shrink: 0;
+    color: #D99AA2;
+}
+
+.checkout-cod-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 13px;
+    border: 1px solid rgba(217, 154, 162, 0.2);
+    border-radius: 3px;
+    background: rgba(217, 154, 162, 0.06);
+    color: #B9A6A8;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.checkout-cod-note svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: #D99AA2;
+}
+
+@media (max-width: 550px) {
+    .checkout-payment-option {
+        padding: 14px;
+        gap: 11px;
+    }
+
+    .checkout-payment-option strong {
+        font-size: 11px;
+    }
+
+    .checkout-payment-option p {
+        font-size: 9px;
+    }
+}
+

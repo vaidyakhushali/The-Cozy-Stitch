@@ -7,7 +7,7 @@ import {
   PackageCheck,
 } from "lucide-react";
 
-import "../styles/WhyFleurhollow.css";
+import "../styles/WhyTheCozyStitch.css";
 
 const features = [
   {
@@ -40,9 +40,9 @@ const features = [
   },
 ];
 
-function WhyFleurhollow() {
+function WhyTheCozyStitch() {
   return (
-    <section className="why-fleurhollow">
+    <section className="why-TheCozyStitch">
       <motion.div
         className="why-heading"
         initial={{ opacity: 0, y: 30 }}
@@ -96,4 +96,4 @@ function WhyFleurhollow() {
   );
 }
 
-export default WhyFleurhollow;
+export default WhyTheCozyStitch;

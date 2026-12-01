@@ -27,20 +27,26 @@ const validateCustomer = (customer) => {
 // PLACE A NEW ORDER
 // ==========================================
 
+
+
 const createOrder = async (req, res) => {
   let connection;
 
   try {
-    const { customer, items } = req.body || {};
+    const { customer, items, paymentMethod } = req.body || {};
 
-    // AUTHENTICATION
     if (!req.user || !req.user.id) {
       return res.status(401).json({
         message: "Please login to place an order.",
       });
     }
 
-    // CUSTOMER VALIDATION
+    if (!["stripe", "cod"].includes(paymentMethod)) {
+      return res.status(400).json({
+        message: "Please select a valid payment method.",
+      });
+    }
+
     if (!validateCustomer(customer)) {
       return res.status(400).json({
         message: "Please provide valid customer details.",
@@ -55,16 +61,13 @@ const createOrder = async (req, res) => {
       });
     }
 
-    // ITEMS VALIDATION
     if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
       return res.status(400).json({
         message: "Please provide valid order items.",
       });
     }
 
-    // START TRANSACTION
     connection = await db.getConnection();
-
     await connection.beginTransaction();
 
     let orderSubtotal = 0;
@@ -72,7 +75,6 @@ const createOrder = async (req, res) => {
 
     const verifiedItems = [];
 
-    // VERIFY PRODUCTS USING DATABASE PRICES
     for (const item of items) {
       const productId = Number(item.id);
       const quantity = Number(item.quantity ?? 1);
@@ -93,14 +95,13 @@ const createOrder = async (req, res) => {
         });
       }
 
-      // FETCH TRUSTED PRODUCT DETAILS
       const [products] = await connection.execute(
-        `SELECT id, name, price, old_price, image
-                 FROM products
-                 WHERE id = ?
-                 LIMIT 1
-                 FOR UPDATE`,
-        [productId],
+        `SELECT id, name, price, old_price, image, stock
+         FROM products
+         WHERE id = ?
+         LIMIT 1
+         FOR UPDATE`,
+        [productId]
       );
 
       if (products.length === 0) {
@@ -112,6 +113,17 @@ const createOrder = async (req, res) => {
       }
 
       const product = products[0];
+      const availableStock = Number(product.stock ?? 0);
+
+      if (availableStock < quantity) {
+        await connection.rollback();
+
+        return res.status(400).json({
+          message: `Only ${availableStock} units of ${product.name} are available.`,
+          productId,
+          availableStock,
+        });
+      }
 
       const price = Number(product.price);
       const oldPrice = Number(product.old_price ?? product.price);
@@ -125,11 +137,24 @@ const createOrder = async (req, res) => {
         throw new Error(`Invalid price configuration for product ${productId}`);
       }
 
-      // CALCULATE TOTALS USING DATABASE PRICES
-      const unitPrice = price + giftAddonPrice;
+      // RESERVE STOCK
+      const [stockResult] = await connection.execute(
+        `UPDATE products
+         SET stock = stock - ?
+         WHERE id = ?
+           AND stock >= ?`,
+        [quantity, productId, quantity]
+      );
 
-      orderSubtotal += unitPrice * quantity;
+      if (stockResult.affectedRows === 0) {
+        await connection.rollback();
 
+        return res.status(409).json({
+          message: `Stock is no longer available for ${product.name}.`,
+        });
+      }
+
+      orderSubtotal += (price + giftAddonPrice) * quantity;
       orderSavings += Math.max(0, oldPrice - price) * quantity;
 
       verifiedItems.push({
@@ -148,31 +173,33 @@ const createOrder = async (req, res) => {
       });
     }
 
-    const orderTotal = orderSubtotal;
-
-    // GENERATE ORDER NUMBER ON SERVER
     const orderNumber = generateOrderNumber();
 
-    // SAVE MAIN ORDER
+    // SELECT ORDER STATUS BASED ON PAYMENT METHOD
+    const orderStatus =
+      paymentMethod === "cod" ? "Processing" : "Pending Payment";
+
     const [orderResult] = await connection.execute(
       `INSERT INTO orders (
-                user_id,
-                order_number,
-                full_name,
-                email,
-                phone,
-                address,
-                city,
-                state,
-                pincode,
-                delivery_date,
-                message,
-                subtotal,
-                savings,
-                total,
-                status
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        user_id,
+        order_number,
+        full_name,
+        email,
+        phone,
+        address,
+        city,
+        state,
+        pincode,
+        delivery_date,
+        message,
+        subtotal,
+        savings,
+        total,
+        status,
+        stock_reserved,
+        payment_method
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         req.user.id,
         orderNumber,
@@ -187,9 +214,11 @@ const createOrder = async (req, res) => {
         customer.message || "",
         orderSubtotal,
         orderSavings,
-        orderTotal,
-        "Pending Payment",
-      ],
+        orderSubtotal,
+        orderStatus,
+        1,
+        paymentMethod,
+      ]
     );
 
     const orderId = orderResult.insertId;
@@ -198,21 +227,21 @@ const createOrder = async (req, res) => {
     for (const item of verifiedItems) {
       await connection.execute(
         `INSERT INTO order_items (
-                    order_id,
-                    product_id,
-                    product_name,
-                    product_image,
-                    color,
-                    price,
-                    quantity,
-                    recipient_name,
-                    gift_occasion,
-                    gift_message,
-                    greeting_card,
-                    wrapping,
-                    gift_addon_price
-                )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          order_id,
+          product_id,
+          product_name,
+          product_image,
+          color,
+          price,
+          quantity,
+          recipient_name,
+          gift_occasion,
+          gift_message,
+          greeting_card,
+          wrapping,
+          gift_addon_price
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           orderId,
           item.productId,
@@ -227,22 +256,26 @@ const createOrder = async (req, res) => {
           item.greetingCard,
           item.wrapping,
           item.giftAddonPrice,
-        ],
+        ]
       );
     }
 
-    // COMMIT TRANSACTION
     await connection.commit();
 
     return res.status(201).json({
-      message: "Order placed successfully!",
+      message:
+        paymentMethod === "cod"
+          ? "Your Cash on Delivery order has been placed successfully!"
+          : "Order created successfully. Please complete payment.",
       orderId,
       orderNumber,
       subtotal: orderSubtotal,
       savings: orderSavings,
-      total: orderTotal,
-      status: "Pending Payment",
+      total: orderSubtotal,
+      status: orderStatus,
+      paymentMethod,
     });
+
   } catch (error) {
     if (connection) {
       await connection.rollback();
@@ -253,12 +286,15 @@ const createOrder = async (req, res) => {
     return res.status(500).json({
       message: "Unable to place order. Please try again.",
     });
+
   } finally {
     if (connection) {
       connection.release();
     }
   }
 };
+
+
 
 // ==========================================
 // GET ALL ORDERS
@@ -424,6 +460,151 @@ const updateOrderStatus = async (req, res) => {
 };
 
 // ==========================================
+// CANCEL CUSTOMER ORDER
+// CUSTOMER CAN CANCEL THEIR OWN UNPAID ORDER
+// ==========================================
+
+
+const cancelOrder = async (req, res) => {
+  let connection;
+
+  try {
+    if (!req.user || !req.user.id) {
+      return res.status(401).json({
+        message: "Please login to cancel an order.",
+      });
+    }
+
+    const { id } = req.params;
+
+    connection = await db.getConnection();
+    await connection.beginTransaction();
+
+    const [orders] = await connection.execute(
+      `SELECT id, user_id, status, payment_status,
+              stripe_checkout_session_id, stock_reserved
+       FROM orders
+       WHERE (id = ? OR order_number = ?)
+         AND user_id = ?
+       LIMIT 1
+       FOR UPDATE`,
+      [id, id, req.user.id],
+    );
+
+    if (orders.length === 0) {
+      await connection.rollback();
+
+      return res.status(404).json({
+        message: "Order not found.",
+      });
+    }
+
+    const order = orders[0];
+
+    if (
+      order.status !== "Pending Payment" ||
+      order.payment_status === "paid"
+    ) {
+      await connection.rollback();
+
+      return res.status(400).json({
+        message:
+          "This order cannot be cancelled. Paid or processing orders require separate refund handling.",
+      });
+    }
+
+    // EXPIRE EXISTING STRIPE SESSION
+    if (order.stripe_checkout_session_id) {
+      if (!process.env.STRIPE_SECRET_KEY) {
+        throw new Error("Stripe secret key is not configured.");
+      }
+
+      const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
+
+      const session = await stripe.checkout.sessions.retrieve(
+        order.stripe_checkout_session_id,
+      );
+
+      if (session.status === "complete") {
+        await connection.rollback();
+
+        return res.status(409).json({
+          message:
+            "Payment is being completed. Please refresh your order history.",
+        });
+      }
+
+      if (session.status === "open") {
+        await stripe.checkout.sessions.expire(session.id);
+      }
+    }
+
+    // RESTORE STOCK ONLY IF IT WAS RESERVED
+    if (Number(order.stock_reserved) === 1) {
+      const [orderItems] = await connection.execute(
+        `SELECT product_id, quantity
+         FROM order_items
+         WHERE order_id = ?`,
+        [order.id],
+      );
+
+      for (const item of orderItems) {
+        if (item.product_id) {
+          await connection.execute(
+            `UPDATE products
+             SET stock = COALESCE(stock, 0) + ?
+             WHERE id = ?`,
+            [item.quantity, item.product_id],
+          );
+        }
+      }
+    }
+
+    // CANCEL ORDER AND CLEAR RESERVATION FLAG
+    const [result] = await connection.execute(
+      `UPDATE orders
+       SET status = 'Cancelled',
+           stock_reserved = 0
+       WHERE id = ?
+         AND user_id = ?
+         AND status = 'Pending Payment'
+         AND COALESCE(payment_status, 'unpaid') <> 'paid'`,
+      [order.id, req.user.id],
+    );
+
+    if (result.affectedRows === 0) {
+      await connection.rollback();
+
+      return res.status(409).json({
+        message: "This order can no longer be cancelled.",
+      });
+    }
+
+    await connection.commit();
+
+    return res.status(200).json({
+      message: "Your order has been cancelled successfully.",
+      status: "Cancelled",
+    });
+  } catch (error) {
+    if (connection) {
+      await connection.rollback();
+    }
+
+    console.error("Cancel Order Error:", error.message);
+
+    return res.status(500).json({
+      message: "Unable to cancel your order. Please try again.",
+    });
+  } finally {
+    if (connection) {
+      connection.release();
+    }
+  }
+};
+
+
+// ==========================================
 // EXPORT CONTROLLERS
 // ==========================================
 
@@ -432,4 +613,5 @@ module.exports = {
   getAllOrders,
   getOrderById,
   updateOrderStatus,
+  cancelOrder,
 };

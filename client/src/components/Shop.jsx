@@ -186,7 +186,7 @@ function Shop() {
   const [loadError, setLoadError] = useState("");
 
   const [cart, setCart] = useState(() =>
-    JSON.parse(localStorage.getItem("fleurhollowCart") || "[]")
+    JSON.parse(localStorage.getItem("TheCozyStitchCart") || "[]")
   );
 
   const [wishlist, setWishlist] = useState([]);
@@ -234,16 +234,16 @@ function Shop() {
   useEffect(() => {
     const syncCart = () => {
       const savedCart = JSON.parse(
-        localStorage.getItem("fleurhollowCart") || "[]"
+        localStorage.getItem("TheCozyStitchCart") || "[]"
       );
 
       setCart(savedCart);
     };
 
-    window.addEventListener("fleurhollowCartUpdated", syncCart);
+    window.addEventListener("TheCozyStitchCartUpdated", syncCart);
 
     return () => {
-      window.removeEventListener("fleurhollowCartUpdated", syncCart);
+      window.removeEventListener("TheCozyStitchCartUpdated", syncCart);
     };
   }, []);
 
@@ -327,7 +327,7 @@ function Shop() {
   // ADD TO CART
   const addToCart = (product) => {
     const existingCart = JSON.parse(
-      localStorage.getItem("fleurhollowCart") || "[]"
+      localStorage.getItem("TheCozyStitchCart") || "[]"
     );
 
     const existingItem = existingCart.find(
@@ -357,14 +357,14 @@ function Shop() {
     }
 
     localStorage.setItem(
-      "fleurhollowCart",
+      "TheCozyStitchCart",
       JSON.stringify(updatedCart)
     );
 
     setCart(updatedCart);
 
     window.dispatchEvent(
-      new Event("fleurhollowCartUpdated")
+      new Event("TheCozyStitchCartUpdated")
     );
   };
 

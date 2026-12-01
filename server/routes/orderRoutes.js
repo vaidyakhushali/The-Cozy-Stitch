@@ -6,9 +6,11 @@ const {
   getAllOrders,
   getOrderById,
   updateOrderStatus,
+  cancelOrder,
 } = require("../controllers/orderController");
 
 const authMiddleware = require("../middlewares/authMiddleware");
+
 
 // ADMIN AUTHORIZATION
 const adminMiddleware = (req, res, next) => {
@@ -28,6 +30,9 @@ router.use(authMiddleware);
 router.post("/", createOrder);
 router.get("/", getAllOrders);
 router.get("/:id", getOrderById);
+
+// CUSTOMER: CANCEL OWN ORDER
+router.patch("/:id/cancel", cancelOrder);
 
 // ADMIN ONLY
 router.patch("/:id/status", adminMiddleware, updateOrderStatus);

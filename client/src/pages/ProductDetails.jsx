@@ -204,7 +204,7 @@ function ProductDetailsContent({ product }) {
     }
 
     const existingCart = JSON.parse(
-      localStorage.getItem("fleurhollowCart") || "[]"
+      localStorage.getItem("TheCozyStitchCart") || "[]"
     );
 
     const newItem = {
@@ -256,10 +256,10 @@ function ProductDetailsContent({ product }) {
       updatedCart = [...existingCart, newItem];
     }
 
-    localStorage.setItem("fleurhollowCart", JSON.stringify(updatedCart));
+    localStorage.setItem("TheCozyStitchCart", JSON.stringify(updatedCart));
 
     setAdded(true);
-    window.dispatchEvent(new Event("fleurhollowCartUpdated"));
+    window.dispatchEvent(new Event("TheCozyStitchCartUpdated"));
   };
 
   return (
