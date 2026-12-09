@@ -8,18 +8,132 @@ const getStripe = () => {
   return require("stripe")(process.env.STRIPE_SECRET_KEY);
 };
 
-// ==========================================
-// RESTORE RESERVED STOCK SAFELY
-// ==========================================
+//**==========================================
+//**RELEASE COUPON RESERVATION
+//**==========================================
 
-const releaseReservedStock = async ({ orderId, sessionId, paymentStatus }) => {
+const releaseReservedCoupon = async (connection, orderId, couponCode) => {
+  if (!couponCode) return;
+
+  await connection.execute(
+    `UPDATE newsletter_subscribers
+     SET coupon_reserved_order_id = NULL
+     WHERE coupon_code = ?
+       AND coupon_reserved_order_id = ?
+       AND coupon_redeemed_at IS NULL`,
+    [couponCode, orderId],
+  );
+};
+
+//**==========================================
+//**MARK COUPON AS REDEEMED
+//**==========================================
+
+const redeemReservedCoupon = async (connection, orderId, couponCode) => {
+  if (!couponCode) return;
+
+  const [result] = await connection.execute(
+    `UPDATE newsletter_subscribers
+     SET coupon_redeemed_at = NOW(),
+         coupon_reserved_order_id = NULL
+     WHERE coupon_code = ?
+       AND coupon_reserved_order_id = ?
+       AND coupon_redeemed_at IS NULL`,
+    [couponCode, orderId],
+  );
+
+  if (result.affectedRows === 0) {
+    console.error(
+      `Coupon redemption could not be confirmed for order ${orderId}.`,
+    );
+  }
+};
+
+//**==========================================
+//**MARK ORDER AS PAID SAFELY
+//**==========================================
+
+const markOrderPaid = async ({
+  orderId,
+  userId,
+  sessionId,
+  paymentIntentId
+}) => {
   const connection = await db.getConnection();
 
   try {
     await connection.beginTransaction();
 
     const [orders] = await connection.execute(
-      `SELECT id, status, payment_status, stock_reserved
+      `SELECT id, status, payment_status, coupon_code
+       FROM orders
+       WHERE id = ?
+         AND user_id = ?
+         AND stripe_checkout_session_id = ?
+       LIMIT 1
+       FOR UPDATE`,
+      [orderId, userId, sessionId],
+    );
+
+    if (orders.length === 0) {
+      await connection.rollback();
+      return false;
+    }
+
+    const order = orders[0];
+
+    await connection.execute(
+      `UPDATE orders
+       SET payment_status = 'paid',
+           status = CASE
+             WHEN status = 'Pending Payment' THEN 'Processing'
+             ELSE status
+           END,
+           stripe_payment_intent_id = ?,
+           paid_at = COALESCE(paid_at, NOW())
+       WHERE id = ?
+         AND user_id = ?
+         AND stripe_checkout_session_id = ?`,
+      [paymentIntentId, orderId, userId, sessionId],
+    );
+
+    //* Redeem the coupon only after successful payment.
+    await redeemReservedCoupon(
+      connection,
+      orderId,
+      order.coupon_code,
+    );
+
+    await connection.commit();
+
+    return {
+      success: true,
+      wasCancelled: order.status === "Cancelled",
+    };
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+};
+
+//**==========================================
+//**RESTORE RESERVED STOCK AND RELEASE COUPON
+//**==========================================
+
+const releaseReservedStock = async ({
+  orderId,
+  sessionId,
+  paymentStatus,
+}) => {
+  const connection = await db.getConnection();
+
+  try {
+    await connection.beginTransaction();
+
+    const [orders] = await connection.execute(
+      `SELECT id, status, payment_status, stock_reserved, coupon_code
        FROM orders
        WHERE id = ?
          AND stripe_checkout_session_id = ?
@@ -35,13 +149,13 @@ const releaseReservedStock = async ({ orderId, sessionId, paymentStatus }) => {
 
     const order = orders[0];
 
-    // NEVER RESTORE STOCK FOR A PAID ORDER
+    //* Never restore stock or release a coupon for a paid order.
     if (order.payment_status === "paid") {
       await connection.commit();
       return false;
     }
 
-    // RESTORE ONLY IF STOCK WAS ACTUALLY RESERVED
+    //* Restore stock only if it was actually reserved.
     if (Number(order.stock_reserved) === 1) {
       const [items] = await connection.execute(
         `SELECT product_id, quantity
@@ -70,7 +184,6 @@ const releaseReservedStock = async ({ orderId, sessionId, paymentStatus }) => {
       }
     }
 
-    // MARK THE ORDER SO STOCK CANNOT BE RESTORED TWICE
     await connection.execute(
       `UPDATE orders
        SET payment_status = ?,
@@ -85,10 +198,17 @@ const releaseReservedStock = async ({ orderId, sessionId, paymentStatus }) => {
       [paymentStatus, order.id, sessionId],
     );
 
+    //* Make the coupon available again if payment did not succeed.
+    await releaseReservedCoupon(
+      connection,
+      order.id,
+      order.coupon_code,
+    );
+
     await connection.commit();
 
     console.log(
-      `Stock reservation released for order ${order.id}. Payment status: ${paymentStatus}`,
+      `Stock and coupon reservation released for order ${order.id}. Payment status: ${paymentStatus}`,
     );
 
     return true;
@@ -100,9 +220,9 @@ const releaseReservedStock = async ({ orderId, sessionId, paymentStatus }) => {
   }
 };
 
-// ==========================================
-// CREATE STRIPE CHECKOUT SESSION
-// ==========================================
+//**==========================================
+//**CREATE STRIPE CHECKOUT SESSION
+//**==========================================
 
 const createCheckoutSession = async (req, res) => {
   try {
@@ -151,7 +271,7 @@ const createCheckoutSession = async (req, res) => {
       });
     }
 
-    // REUSE EXISTING OPEN CHECKOUT SESSION
+    //* Reuse an existing open checkout session.
     if (order.stripe_checkout_session_id) {
       const existingSession = await stripe.checkout.sessions.retrieve(
         order.stripe_checkout_session_id,
@@ -230,7 +350,7 @@ const createCheckoutSession = async (req, res) => {
       cancel_url: `${frontendUrl}/checkout?payment=cancelled&order_id=${order.id}`,
     });
 
-    // SAVE SESSION ONLY IF ORDER IS STILL UNPAID AND PENDING
+    //* Save the session only if the order is still pending.
     const [updateResult] = await db.execute(
       `UPDATE orders
        SET stripe_checkout_session_id = ?
@@ -262,9 +382,9 @@ const createCheckoutSession = async (req, res) => {
   }
 };
 
-// ==========================================
-// VERIFY STRIPE CHECKOUT SESSION
-// ==========================================
+//**==========================================
+//**VERIFY STRIPE CHECKOUT SESSION
+//**==========================================
 
 const verifyCheckoutSession = async (req, res) => {
   try {
@@ -323,7 +443,7 @@ const verifyCheckoutSession = async (req, res) => {
       });
     }
 
-    // HANDLE EXPIRED SESSION EVEN IF WEBHOOK HAS NOT ARRIVED
+    //* Handle expired sessions even if the webhook has not arrived.
     if (session.status === "expired") {
       await releaseReservedStock({
         orderId: order.id,
@@ -357,23 +477,21 @@ const verifyCheckoutSession = async (req, res) => {
         ? session.payment_intent
         : session.payment_intent?.id || null;
 
-    await db.execute(
-      `UPDATE orders
-       SET payment_status = 'paid',
-           status = CASE
-             WHEN status = 'Pending Payment' THEN 'Processing'
-             ELSE status
-           END,
-           stripe_payment_intent_id = ?,
-           paid_at = COALESCE(paid_at, NOW())
-       WHERE id = ?
-         AND user_id = ?
-         AND stripe_checkout_session_id = ?
-         AND COALESCE(payment_status, 'unpaid') <> 'paid'`,
-      [paymentIntentId, order.id, userId, session.id],
-    );
+    const paymentResult = await markOrderPaid({
+      orderId: order.id,
+      userId,
+      sessionId: session.id,
+      paymentIntentId,
+    });
 
-    if (order.status === "Cancelled") {
+    if (!paymentResult) {
+      return res.status(404).json({
+        verified: false,
+        message: "Order could not be confirmed.",
+      });
+    }
+
+    if (paymentResult.wasCancelled) {
       return res.status(200).json({
         verified: true,
         paymentStatus: "paid",
@@ -401,9 +519,9 @@ const verifyCheckoutSession = async (req, res) => {
   }
 };
 
-// ==========================================
-// HANDLE STRIPE WEBHOOK
-// ==========================================
+//**==========================================
+//**HANDLE STRIPE WEBHOOK
+//**==========================================
 
 const handleStripeWebhook = async (req, res) => {
   let event;
@@ -417,7 +535,11 @@ const handleStripeWebhook = async (req, res) => {
       throw new Error("Stripe webhook secret is not configured.");
     }
 
-    event = stripe.webhooks.constructEvent(req.body, signature, webhookSecret);
+    event = stripe.webhooks.constructEvent(
+      req.body,
+      signature,
+      webhookSecret,
+    );
   } catch (error) {
     console.error("Stripe Webhook Verification Error:", error.message);
 
@@ -427,9 +549,9 @@ const handleStripeWebhook = async (req, res) => {
   try {
     const session = event.data.object;
 
-    // ======================================
-    // PAYMENT COMPLETED
-    // ======================================
+    //**==========================================
+    //**PAYMENT COMPLETED
+    //**==========================================
 
     if (event.type === "checkout.session.completed") {
       if (session.payment_status === "paid") {
@@ -453,29 +575,22 @@ const handleStripeWebhook = async (req, res) => {
           );
 
           if (orders.length > 0) {
-            const expectedAmount = Math.round(Number(orders[0].total) * 100);
+            const expectedAmount = Math.round(
+              Number(orders[0].total) * 100,
+            );
 
             if (
               session.currency === "inr" &&
               Number(session.amount_total) === expectedAmount
             ) {
-              await db.execute(
-                `UPDATE orders
-                 SET payment_status = 'paid',
-                     status = CASE
-                       WHEN status = 'Pending Payment' THEN 'Processing'
-                       ELSE status
-                     END,
-                     stripe_payment_intent_id = ?,
-                     paid_at = COALESCE(paid_at, NOW())
-                 WHERE id = ?
-                   AND user_id = ? 
-                   AND stripe_checkout_session_id = ?
-                   AND COALESCE(payment_status, 'unpaid') <> 'paid'`,
-                [paymentIntentId, orderId, userId, session.id],
-              );
+              const paymentResult = await markOrderPaid({
+                orderId,
+                userId,
+                sessionId: session.id,
+                paymentIntentId,
+              });
 
-              if (orders[0].status === "Cancelled") {
+              if (paymentResult?.wasCancelled) {
                 console.error(
                   "Payment received for a cancelled order. Refund review required:",
                   orderId,
@@ -492,9 +607,9 @@ const handleStripeWebhook = async (req, res) => {
       }
     }
 
-    // ======================================
-    // PAYMENT FAILED OR SESSION EXPIRED
-    // ======================================
+    //**==========================================
+    //**PAYMENT FAILED OR SESSION EXPIRED
+    //**==========================================
 
     if (
       event.type === "checkout.session.async_payment_failed" ||
@@ -504,7 +619,9 @@ const handleStripeWebhook = async (req, res) => {
 
       if (orderId) {
         const paymentStatus =
-          event.type === "checkout.session.expired" ? "expired" : "failed";
+          event.type === "checkout.session.expired"
+            ? "expired"
+            : "failed";
 
         await releaseReservedStock({
           orderId,

@@ -2,7 +2,7 @@
 .profile-page {
     min-height: 100vh;
     background: #100D0F;
-    color: #FFF9F5;
+    color: #fff5fe59;
     padding: 65px 8%;
     font-family: 'DM Sans', sans-serif;
 }
@@ -1275,3 +1275,77 @@
     }
 }
 
+
+
+/* ==========================================
+   PROFILE INPUT FIX - THE COZY STITCH
+========================================== */
+
+/* Normal form inputs */
+.profile-form-card input {
+    background-color: #100D0F !important;
+    color: #FFF9F5 !important;
+    border: 1px solid #38272E;
+    border-radius: 0;
+    outline: none;
+    box-shadow: none;
+    color-scheme: dark;
+}
+
+/* Inputs inside icon containers */
+.profile-input input {
+    background: transparent !important;
+    color: #FFF9F5 !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Input placeholder */
+.profile-form-card input::placeholder {
+    color: #765C62 !important;
+    opacity: 1;
+}
+
+/* Focus effect */
+.profile-form-card input:focus {
+    background-color: #171014 !important;
+    border-color: #D99AA2 !important;
+    box-shadow: 0 0 12px rgba(217, 154, 162, 0.10);
+}
+
+/* Icon wrapper */
+.profile-input {
+    background: #100D0F !important;
+    border: 1px solid #38272E;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.profile-input:focus-within {
+    background: #171014 !important;
+    border-color: #D99AA2 !important;
+    box-shadow: 0 0 15px rgba(217, 154, 162, 0.10);
+}
+
+/* Chrome and Edge autofill fix */
+.profile-form-card input:-webkit-autofill,
+.profile-form-card input:-webkit-autofill:hover,
+.profile-form-card input:-webkit-autofill:focus,
+.profile-form-card input:-webkit-autofill:active {
+    -webkit-text-fill-color: #FFF9F5 !important;
+    -webkit-box-shadow: 0 0 0 1000px #100D0F inset !important;
+    caret-color: #FFF9F5;
+    transition: background-color 99999s ease-in-out 0s;
+}
+
+/* Autofill inside icon wrappers */
+.profile-input input:-webkit-autofill,
+.profile-input input:-webkit-autofill:hover,
+.profile-input input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #FFF9F5 !important;
+    -webkit-box-shadow: 0 0 0 1000px #100D0F inset !important;
+}
+
+/* Labels */
+.profile-form-card label {
+    color: #D99AA2;
+}

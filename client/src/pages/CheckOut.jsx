@@ -15,11 +15,12 @@ import {
   CreditCard,
   Banknote,
   CheckCircle2,
+  Tag,
+  X,
 } from "lucide-react";
 
+import { API_BASE_URL } from "../config/api";
 import "../styles/Checkout.css";
-
-const API_URL = "http://localhost:5000/api";
 
 const getToday = () => {
   const today = new Date();
@@ -49,9 +50,7 @@ function Checkout() {
 
   const [cart] = useState(() => {
     try {
-      return JSON.parse(
-        localStorage.getItem("TheCozyStitchCart") || "[]"
-      );
+      return JSON.parse(localStorage.getItem("TheCozyStitchCart") || "[]");
     } catch {
       return [];
     }
@@ -61,6 +60,12 @@ function Checkout() {
   const [submitError, setSubmitError] = useState("");
 
   const [paymentMethod, setPaymentMethod] = useState("stripe");
+
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponMessage, setCouponMessage] = useState("");
+  const [couponError, setCouponError] = useState("");
+  const [isValidatingCoupon, setIsValidatingCoupon] = useState(false);
 
   const [formData, setFormData] = useState({
     fullName: user?.name || user?.fullName || "",
@@ -75,39 +80,57 @@ function Checkout() {
   });
 
   const handleChange = (e) => {
+    const { name, value } = e.target;
+
     setFormData((previous) => ({
       ...previous,
-      [e.target.name]: e.target.value,
+      [name]: value,
     }));
+
+    if (name === "email") {
+      setAppliedCoupon(null);
+      setCouponMessage("");
+      setCouponError("");
+    }
+  };
+
+  const handleCouponChange = (e) => {
+    setCouponCode(e.target.value.toUpperCase());
+    setAppliedCoupon(null);
+    setCouponMessage("");
+    setCouponError("");
   };
 
   const getUnitPrice = (item) =>
-    Number(item.price || 0) +
-    Number(item.giftAddonPrice || 0);
+    Number(item.price || 0) + Number(item.giftAddonPrice || 0);
 
   const getOriginalUnitPrice = (item) =>
     Number(item.oldPrice || item.price || 0) +
     Number(item.giftAddonPrice || 0);
 
   const subtotal = cart.reduce(
-    (total, item) =>
-      total +
-      getUnitPrice(item) * Number(item.quantity || 1),
-    0
+    (total, item) => total + getUnitPrice(item) * Number(item.quantity || 1),
+    0,
   );
 
   const originalTotal = cart.reduce(
     (total, item) =>
-      total +
-      getOriginalUnitPrice(item) *
-        Number(item.quantity || 1),
-    0
+      total + getOriginalUnitPrice(item) * Number(item.quantity || 1),
+    0,
   );
 
   const savings = Math.max(0, originalTotal - subtotal);
 
+  const couponDiscount = appliedCoupon
+    ? Number(appliedCoupon.discount || 0)
+    : 0;
+
+  const payableTotal = Math.max(0, subtotal - couponDiscount);
+
   const formatPrice = (price) =>
-    `₹${Number(price).toLocaleString("en-IN")}`;
+    `₹${Number(price).toLocaleString("en-IN", {
+      maximumFractionDigits: 2,
+    })}`;
 
   const handleAuthError = () => {
     localStorage.removeItem("token");
@@ -122,9 +145,94 @@ function Checkout() {
     });
   };
 
-  // ==========================================
-  // PLACE ORDER
-  // ==========================================
+  //*==========================================
+  //*APPLY NEWSLETTER COUPON
+  //*==========================================
+
+  const handleApplyCoupon = async () => {
+    const normalizedCoupon = couponCode.trim().toUpperCase();
+    const normalizedEmail = formData.email.trim().toLowerCase();
+
+    setCouponMessage("");
+    setCouponError("");
+    setAppliedCoupon(null);
+
+    if (!normalizedCoupon) {
+      setCouponError("Please enter your coupon code.");
+      return;
+    }
+
+    if (!normalizedEmail) {
+      setCouponError("Please enter your email address first.");
+      return;
+    }
+
+    if (subtotal < 499) {
+      setCouponError("Your order must be at least ₹499 to use this coupon.");
+      return;
+    }
+
+    setIsValidatingCoupon(true);
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/orders/validate-coupon`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            couponCode: normalizedCoupon,
+            email: normalizedEmail,
+            subtotal,
+          }),
+        },
+      );
+
+      const result = await response.json();
+
+      if (response.status === 401 || response.status === 403) {
+        handleAuthError();
+        return;
+      }
+
+      if (!response.ok || !result.valid) {
+        throw new Error(result.message || "Invalid coupon code.");
+      }
+
+      setAppliedCoupon({
+        couponCode: result.couponCode,
+        discount: Number(result.discount),
+      });
+
+      setCouponCode(result.couponCode);
+      setCouponMessage(
+        result.message || "Coupon applied successfully!",
+      );
+    } catch (error) {
+      console.error("Coupon validation error:", error);
+      setCouponError(error.message || "Unable to apply coupon.");
+    } finally {
+      setIsValidatingCoupon(false);
+    }
+  };
+
+  //*==========================================
+  //*REMOVE APPLIED COUPON
+  //*==========================================
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponCode("");
+    setCouponMessage("");
+    setCouponError("");
+  };
+
+  //*==========================================
+  //*PLACE ORDER
+  //*==========================================
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -142,73 +250,69 @@ function Checkout() {
       return;
     }
 
+    if (couponCode.trim() && !appliedCoupon) {
+      setSubmitError("Please apply your coupon before placing the order.");
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitError("");
 
     try {
-      // STEP 1: CREATE ORDER IN MYSQL
+      //*STEP 1: CREATE ORDER IN MYSQL
 
-      const orderResponse = await fetch(
-        `${API_URL}/orders`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            customer: formData,
-            items: cart,
-            subtotal,
-            savings,
-            total: subtotal,
-            paymentMethod,
-          }),
-        }
-      );
+      const orderResponse = await fetch(`${API_BASE_URL}/orders`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          customer: formData,
+          items: cart,
+          subtotal,
+          savings,
+          total: payableTotal,
+          paymentMethod,
+          couponCode: appliedCoupon?.couponCode || "",
+        }),
+      });
 
       const orderResult = await orderResponse.json();
 
-      if (
-        orderResponse.status === 401 ||
-        orderResponse.status === 403
-      ) {
+      if (orderResponse.status === 401 || orderResponse.status === 403) {
         handleAuthError();
         return;
       }
 
       if (!orderResponse.ok) {
-        throw new Error(
-          orderResult.message ||
-            "Unable to create your order."
-        );
+        throw new Error(orderResult.message || "Unable to create your order.");
       }
 
       if (!orderResult.orderId) {
         throw new Error(
-          "Order was created, but the server did not return an order ID."
+          "Order was created, but the server did not return an order ID.",
         );
       }
 
-      // ==========================================
-      // STEP 2: CASH ON DELIVERY
-      // ==========================================
+      //*==========================================
+      //*STEP 2: CASH ON DELIVERY
+      //*==========================================
 
       if (paymentMethod === "cod") {
-        navigate(
-          `/order-success?order_id=${orderResult.orderId}&method=cod`,
-          { replace: true }
-        );
+        navigate(`/order-success?order_id=${orderResult.orderId}&method=cod`, {
+          replace: true,
+        });
 
         return;
       }
 
-      // ==========================================
-      // STEP 3: STRIPE ONLINE PAYMENT
-      // ==========================================
+      //*==========================================
+      //*STEP 3: STRIPE ONLINE PAYMENT
+      //*==========================================
 
       const paymentResponse = await fetch(
-        `${API_URL}/payments/create-checkout-session`,
+        `${API_BASE_URL}/payments/create-checkout-session`,
         {
           method: "POST",
           headers: {
@@ -218,50 +322,43 @@ function Checkout() {
           body: JSON.stringify({
             orderId: orderResult.orderId,
           }),
-        }
+        },
       );
 
       const paymentResult = await paymentResponse.json();
 
-      if (
-        paymentResponse.status === 401 ||
-        paymentResponse.status === 403
-      ) {
+      if (paymentResponse.status === 401 || paymentResponse.status === 403) {
         handleAuthError();
         return;
       }
 
       if (!paymentResponse.ok) {
         throw new Error(
-          paymentResult.message ||
-            "Unable to start payment. Please try again."
+          paymentResult.message || "Unable to start payment. Please try again.",
         );
       }
 
       if (!paymentResult.url) {
-        throw new Error(
-          "Stripe did not return a checkout URL."
-        );
+        throw new Error("Stripe did not return a checkout URL.");
       }
 
-      // STEP 4: REDIRECT TO STRIPE
+      //*STEP 4: REDIRECT TO STRIPE
 
       window.location.assign(paymentResult.url);
     } catch (error) {
       console.error("Checkout error:", error);
 
       setSubmitError(
-        error.message ||
-          "Something went wrong. Please try again."
+        error.message || "Something went wrong. Please try again.",
       );
 
       setIsSubmitting(false);
     }
   };
 
-  // ==========================================
-  // LOGIN REQUIRED
-  // ==========================================
+  //*==========================================
+  //*LOGIN REQUIRED
+  //*==========================================
 
   if (!isLoggedIn) {
     return (
@@ -271,8 +368,8 @@ function Checkout() {
         <h2>A little login before checkout.</h2>
 
         <p>
-          Please sign in or create an account before placing
-          your handmade order.
+          Please sign in or create an account before placing your handmade
+          order.
         </p>
 
         <Link
@@ -283,16 +380,20 @@ function Checkout() {
           SIGN IN TO CONTINUE <ArrowRight size={16} />
         </Link>
 
-        <p style={{ marginTop: "18px" }}>
-          <Link to="/register">Create an account</Link>
-        </p>
+        <Link
+          to="/register"
+          state={{ from: "/checkout" }}
+          className="checkout-back-btn"
+        >
+          CREATE ACCOUNT <ArrowRight size={16} />
+        </Link>
       </main>
     );
   }
 
-  // ==========================================
-  // EMPTY CART
-  // ==========================================
+  //*==========================================
+  //*EMPTY CART
+  //*==========================================
 
   if (cart.length === 0) {
     return (
@@ -302,8 +403,8 @@ function Checkout() {
         <h2>Your bag is waiting for something lovely.</h2>
 
         <p>
-          Explore our handmade crochet pieces and find a little
-          something made with love.
+          Explore our handmade crochet pieces and find a little something made
+          with love.
         </p>
 
         <Link to="/shop" className="checkout-back-btn">
@@ -313,9 +414,9 @@ function Checkout() {
     );
   }
 
-  // ==========================================
-  // CHECKOUT PAGE
-  // ==========================================
+  //*==========================================
+  //*CHECKOUT PAGE
+  //*==========================================
 
   return (
     <main className="checkout-page">
@@ -323,7 +424,7 @@ function Checkout() {
         <Link to="/cart" className="checkout-back">
           <ArrowLeft size={16} />
           BACK TO BAG
-        </Link> 
+        </Link>
 
         <span className="checkout-secure">
           <ShoppingBag size={15} />
@@ -348,15 +449,11 @@ function Checkout() {
         </motion.h1>
 
         <p>
-          A few little details before your handmade treasures
-          head your way.
+          A few little details before your handmade treasures head your way.
         </p>
       </section>
 
-      <form
-        className="checkout-layout"
-        onSubmit={handleSubmit}
-      >
+      <form className="checkout-layout" onSubmit={handleSubmit}>
         <section className="checkout-form-section">
           {/* CONTACT INFORMATION */}
 
@@ -426,9 +523,7 @@ function Checkout() {
             <span>02</span>
             <div>
               <h2>Delivery Details</h2>
-              <p>
-                Where should we send your handmade pieces?
-              </p>
+              <p>Where should we send your handmade pieces?</p>
             </div>
           </div>
 
@@ -525,9 +620,7 @@ function Checkout() {
             <span>04</span>
             <div>
               <h2>A Little Note</h2>
-              <p>
-                Anything else we should know about your order?
-              </p>
+              <p>Anything else we should know about your order?</p>
             </div>
           </div>
 
@@ -546,29 +639,21 @@ function Checkout() {
         {/* ORDER SUMMARY */}
 
         <aside className="checkout-summary">
-          <span className="summary-eyebrow">
-            MADE WITH LOVE
-          </span>
+          <span className="summary-eyebrow">MADE WITH LOVE</span>
 
           <h2>Your Order</h2>
 
           <div className="checkout-products">
             {cart.map((item, index) => {
               const quantity = Number(item.quantity || 1);
-              const giftAddon = Number(
-                item.giftAddonPrice || 0
-              );
+              const giftAddon = Number(item.giftAddonPrice || 0);
 
-              const itemTotal =
-                getUnitPrice(item) * quantity;
+              const itemTotal = getUnitPrice(item) * quantity;
 
               return (
                 <div
                   className="checkout-product"
-                  key={
-                    item.cartItemId ||
-                    `${item.id}-${item.color}-${index}`
-                  }
+                  key={item.cartItemId || `${item.id}-${item.color}-${index}`}
                 >
                   <div className="checkout-product-image">
                     <img src={item.image} alt={item.name} />
@@ -578,18 +663,13 @@ function Checkout() {
                   <div className="checkout-product-info">
                     <h3>{item.name}</h3>
 
-                    <p>
-                      Colour: {item.color || "Original"}
-                    </p>
+                    <p>Colour: {item.color || "Original"}</p>
 
-                    <strong>
-                      {formatPrice(itemTotal)}
-                    </strong>
+                    <strong>{formatPrice(itemTotal)}</strong>
 
                     {giftAddon > 0 && (
                       <p className="checkout-gift-addon">
-                        Gift extras:{" "}
-                        {formatPrice(giftAddon * quantity)}
+                        Gift extras: {formatPrice(giftAddon * quantity)}
                       </p>
                     )}
 
@@ -600,32 +680,22 @@ function Checkout() {
                           Personalised Gift
                         </p>
 
-                        <span>
-                          Recipient: {item.recipientName}
-                        </span>
+                        <span>Recipient: {item.recipientName}</span>
 
                         {item.giftOccasion && (
-                          <span>
-                            Occasion: {item.giftOccasion}
-                          </span>
+                          <span>Occasion: {item.giftOccasion}</span>
                         )}
 
                         {item.giftMessage && (
-                          <span>
-                            Gift message: {item.giftMessage}
-                          </span>
+                          <span>Gift message: {item.giftMessage}</span>
                         )}
 
                         {item.greetingCard && (
-                          <span>
-                            Card: {item.greetingCard}
-                          </span>
+                          <span>Card: {item.greetingCard}</span>
                         )}
 
                         {item.wrapping && (
-                          <span>
-                            Wrapping: {item.wrapping}
-                          </span>
+                          <span>Wrapping: {item.wrapping}</span>
                         )}
                       </div>
                     )}
@@ -633,6 +703,65 @@ function Checkout() {
                 </div>
               );
             })}
+          </div>
+
+          {/* NEWSLETTER COUPON */}
+
+          <div className="checkout-coupon-field checkout-field">
+            <label htmlFor="checkout-coupon-code">
+              <Tag size={14} /> NEWSLETTER COUPON
+            </label>
+
+            <div className="checkout-coupon-input">
+              <input
+                id="checkout-coupon-code"
+                type="text"
+                value={couponCode}
+                onChange={handleCouponChange}
+                placeholder="Enter your personal coupon code"
+                maxLength={40}
+                autoComplete="off"
+                spellCheck="false"
+                disabled={isSubmitting || isValidatingCoupon}
+              />
+
+              {!appliedCoupon ? (
+                <button
+                  type="button"
+                  className="checkout-apply-coupon"
+                  onClick={handleApplyCoupon}
+                  disabled={isSubmitting || isValidatingCoupon}
+                >
+                  {isValidatingCoupon ? "CHECKING..." : "APPLY"}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="checkout-remove-coupon"
+                  onClick={handleRemoveCoupon}
+                  disabled={isSubmitting}
+                  aria-label="Remove coupon"
+                >
+                  <X size={17} />
+                </button>
+              )}
+            </div>
+
+            <p className="checkout-tax-note">
+              Enter the unique code sent to your newsletter email. Your
+              checkout email must match your subscribed email.
+            </p>
+
+            {couponMessage && (
+              <p className="checkout-coupon-success">
+                <CheckCircle2 size={15} />
+                {couponMessage}
+              </p>
+            )}
+
+            {couponError && (
+              <p className="checkout-coupon-error">{couponError}</p>
+            )}
           </div>
 
           <div className="checkout-summary-divider"></div>
@@ -654,16 +783,21 @@ function Checkout() {
             </div>
           )}
 
+          {appliedCoupon && (
+            <div className="checkout-price-row checkout-coupon-discount">
+              <span>Newsletter Discount (10%)</span>
+              <span>-{formatPrice(couponDiscount)}</span>
+            </div>
+          )}
+
           <div className="checkout-summary-divider"></div>
 
           <div className="checkout-total">
             <span>Total</span>
-            <strong>{formatPrice(subtotal)}</strong>
+            <strong>{formatPrice(payableTotal)}</strong>
           </div>
 
-          <p className="checkout-tax-note">
-            Inclusive of applicable taxes
-          </p>
+          <p className="checkout-tax-note">Inclusive of applicable taxes</p>
 
           {/* PAYMENT METHOD */}
 
@@ -689,14 +823,10 @@ function Checkout() {
 
               <span>
                 <strong>Pay Online</strong>
-                <small>
-                  Secure payment through Stripe
-                </small>
+                <small>Secure payment through Stripe</small>
               </span>
 
-              {paymentMethod === "stripe" && (
-                <CheckCircle2 size={18} />
-              )}
+              {paymentMethod === "stripe" && <CheckCircle2 size={18} />}
             </label>
 
             <label
@@ -716,35 +846,26 @@ function Checkout() {
 
               <span>
                 <strong>Cash on Delivery</strong>
-                <small>
-                  Pay when your order arrives
-                </small>
+                <small>Pay when your order arrives</small>
               </span>
 
-              {paymentMethod === "cod" && (
-                <CheckCircle2 size={18} />
-              )}
+              {paymentMethod === "cod" && <CheckCircle2 size={18} />}
             </label>
           </div>
 
           {paymentMethod === "cod" && (
             <p className="checkout-cod-note">
-              You will pay {formatPrice(subtotal)} when your
-              order is delivered. No online payment is required
-              now.
+              Your final payable amount, including any valid newsletter coupon
+              discount, will be confirmed when your order is placed.
             </p>
           )}
 
-          {submitError && (
-            <p className="checkout-error">
-              {submitError}
-            </p>
-          )}
+          {submitError && <p className="checkout-error">{submitError}</p>}
 
           <button
             type="submit"
             className="checkout-place-order"
-            disabled={isSubmitting}
+            disabled={isSubmitting || isValidatingCoupon}
           >
             {isSubmitting
               ? "PLACING YOUR ORDER..."
@@ -756,8 +877,7 @@ function Checkout() {
           </button>
 
           <p className="checkout-note">
-            ✦ Every stitch is made with care. Every order is
-            packed with love.
+            ✦ Every stitch is made with care. Every order is packed with love.
           </p>
         </aside>
       </form>

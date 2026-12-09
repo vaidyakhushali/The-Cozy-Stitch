@@ -72,9 +72,9 @@
 .fleur-edit-image > img {
     position: absolute;
     width: 100%;
-    height: 100%;
+    height: calc(100% + 40px);
     object-fit: cover;
-    inset: 0;
+    inset: -20px 0 0;
 }
 
 .fleur-edit-image-overlay {

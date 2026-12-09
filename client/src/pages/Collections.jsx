@@ -21,7 +21,6 @@ const collections = [
     image: "/images/keychain-collection.jpg",
     number: "01",
     icon: Heart,
-    count: "01",
   },
   {
     id: 2,
@@ -33,7 +32,6 @@ const collections = [
     image: "/images/flower-collection.jpg",
     number: "02",
     icon: Sparkles,
-    count: "02",
   },
   {
     id: 3,
@@ -45,7 +43,6 @@ const collections = [
     image: "/images/bag-collection.jpg",
     number: "03",
     icon: ShoppingBag,
-    count: "03",
   },
   {
     id: 4,
@@ -57,15 +54,19 @@ const collections = [
     image: "/images/amigurumi-collection.jpg",
     number: "04",
     icon: Gift,
-    count: "04",
   },
 ];
 
-const containerVariants = {
-  hidden: {},
+const smoothEase = [0.22, 1, 0.36, 1];
+
+const introVariants = {
+  hidden: { opacity: 0, y: 35 },
   visible: {
+    opacity: 1,
+    y: 0,
     transition: {
-      staggerChildren: 0.12,
+      duration: 0.9,
+      ease: smoothEase,
     },
   },
 };
@@ -73,16 +74,18 @@ const containerVariants = {
 const cardVariants = {
   hidden: {
     opacity: 0,
-    y: 45,
-    clipPath: "inset(10% 0 0 0)",
+    y: 65,
+    scale: 0.96,
+    filter: "blur(8px)",
   },
   visible: {
     opacity: 1,
     y: 0,
-    clipPath: "inset(0% 0 0 0)",
+    scale: 1,
+    filter: "blur(0px)",
     transition: {
       duration: 0.85,
-      ease: [0.22, 1, 0.36, 1],
+      ease: smoothEase,
     },
   },
 };
@@ -90,22 +93,25 @@ const cardVariants = {
 function Collections() {
   return (
     <main className="collections-page">
+
       {/* COLLECTION INTRO */}
 
       <section className="collections-intro">
         <motion.span
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
+          variants={introVariants}
+          initial="hidden"
+          animate="visible"
+          transition={{ delay: 0.2 }}
         >
           <Heart size={15} />
           A LITTLE WORLD OF HANDMADE HAPPINESS
         </motion.span>
 
         <motion.h1
-          initial={{ opacity: 0, y: 35 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.2 }}
+          variants={introVariants}
+          initial="hidden"
+          animate="visible"
+          transition={{ delay: 0.35 }}
         >
           Made by hand,
           <br />
@@ -113,9 +119,10 @@ function Collections() {
         </motion.h1>
 
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.5 }}
+          variants={introVariants}
+          initial="hidden"
+          animate="visible"
+          transition={{ delay: 0.5 }}
         >
           Every little creation has a story.
           Explore our world of handcrafted crochet pieces,
@@ -125,13 +132,8 @@ function Collections() {
 
       {/* COLLECTION CARDS */}
 
-      <motion.section
-        className="collections-grid"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        {collections.map((collection) => {
+      <section className="collections-grid">
+        {collections.map((collection, index) => {
           const Icon = collection.icon;
 
           return (
@@ -139,7 +141,22 @@ function Collections() {
               className="collection-card"
               key={collection.id}
               variants={cardVariants}
-              whileHover={{ y: -7 }}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{
+                once: true,
+                amount: 0.2,
+              }}
+              transition={{
+                delay: index * 0.12,
+              }}
+              whileHover={{
+                y: -8,
+                transition: {
+                  duration: 0.35,
+                  ease: smoothEase,
+                },
+              }}
             >
               <Link
                 to={`/shop?collection=${collection.slug}`}
@@ -148,21 +165,40 @@ function Collections() {
                 <motion.img
                   src={collection.image}
                   alt={collection.name}
-                  whileHover={{ scale: 1.07 }}
-                  transition={{ duration: 0.8 }}
+                  loading="lazy"
+                  decoding="async"
+                  whileHover={{ scale: 1.09 }}
+                  transition={{
+                    duration: 0.8,
+                    ease: smoothEase,
+                  }}
                 />
 
                 <span className="collection-number">
                   {collection.number}
                 </span>
 
-                <span className="collection-image-arrow">
+                <motion.span
+                  className="collection-image-arrow"
+                  whileHover={{
+                    rotate: 45,
+                    scale: 1.12,
+                  }}
+                  transition={{ duration: 0.3 }}
+                >
                   <ArrowUpRight size={20} />
-                </span>
+                </motion.span>
 
-                <span className="collection-floating-icon">
+                <motion.span
+                  className="collection-floating-icon"
+                  whileHover={{
+                    scale: 1.15,
+                    rotate: -10,
+                  }}
+                  transition={{ duration: 0.3 }}
+                >
                   <Icon size={19} />
-                </span>
+                </motion.span>
               </Link>
 
               <div className="collection-card-info">
@@ -183,16 +219,19 @@ function Collections() {
             </motion.article>
           );
         })}
-      </motion.section>
+      </section>
 
       {/* CLOSING MESSAGE */}
 
       <motion.section
         className="collections-closing"
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 45 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8 }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{
+          duration: 0.9,
+          ease: smoothEase,
+        }}
       >
         <span>THE ART OF SLOW-MADE BEAUTY</span>
 
@@ -213,6 +252,8 @@ function Collections() {
         </Link>
       </motion.section>
 
+      {/* FOOTER */}
+
       <footer className="collections-footer">
         <span>THE COZY STITCH © 2026</span>
         <span>HANDMADE WITH LOVE, STITCH BY STITCH</span>
@@ -220,6 +261,7 @@ function Collections() {
           SHOP ALL <ArrowUpRight size={15} />
         </Link>
       </footer>
+
     </main>
   );
 }

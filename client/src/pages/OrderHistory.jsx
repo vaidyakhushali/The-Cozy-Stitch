@@ -1,5 +1,4 @@
-
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -14,17 +13,18 @@ import {
   SlidersHorizontal,
   IndianRupee,
   RotateCcw,
+  X,
+  RefreshCw,
+  CheckCircle2,
 } from "lucide-react";
+import { API_BASE_URL } from "../config/api";
 import "../styles/OrderHistory.css";
 
 const pageVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: {
-      staggerChildren: 0.12,
-      delayChildren: 0.1,
-    },
+    transition: { staggerChildren: 0.12, delayChildren: 0.1 },
   },
 };
 
@@ -33,10 +33,7 @@ const revealVariants = {
   visible: {
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.65,
-      ease: [0.22, 1, 0.36, 1],
-    },
+    transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
   },
 };
 
@@ -46,10 +43,7 @@ const cardVariants = {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: {
-      duration: 0.55,
-      ease: [0.22, 1, 0.36, 1],
-    },
+    transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
   },
   exit: {
     opacity: 0,
@@ -59,11 +53,20 @@ const cardVariants = {
   },
 };
 
+const RETURN_REASONS = [
+  "Damaged product",
+  "Wrong product received",
+  "Product not as described",
+  "Quality issue",
+  "Other",
+];
+
 function OrderHistory() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [cancelingOrderId, setCancelingOrderId] = useState(null);
+  const [currentTime] = useState(() => Date.now());
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -72,31 +75,47 @@ function OrderHistory() {
   const [pageSize, setPageSize] = useState(5);
   const [currentPage, setCurrentPage] = useState(1);
 
-  // FETCH CUSTOMER ORDERS
+  const [returnSelection, setReturnSelection] = useState(null);
+  const [returnQuantity, setReturnQuantity] = useState(1);
+  const [returnReason, setReturnReason] = useState("");
+  const [submittingReturn, setSubmittingReturn] = useState(false);
+  const [returnError, setReturnError] = useState("");
+  const [returnSuccess, setReturnSuccess] = useState("");
+
+  const getToken = () =>
+    localStorage.getItem("token") ||
+    localStorage.getItem("authToken") ||
+    localStorage.getItem("TheCozyStitchToken");
+
+  //* FETCH CUSTOMER ORDERS
+  const fetchOrders = useCallback(async () => {
+    const token = getToken();
+
+    if (!token) {
+      throw new Error("Please login to view your order history.");
+    }
+
+    const response = await fetch(`${API_BASE_URL}/orders`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Unable to load your orders.");
+    }
+
+    setOrders(Array.isArray(data) ? data : []);
+  }, []);
+
   useEffect(() => {
-    const fetchOrders = async () => {
+    const loadOrders = async () => {
       try {
-        const token = localStorage.getItem("token");
-
-        if (!token) {
-          throw new Error("Please login to view your order history.");
-        }
-
-        const response = await fetch("http://localhost:5000/api/orders", {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || "Unable to load your orders.");
-        }
-
-        setOrders(Array.isArray(data) ? data : []);
+        await fetchOrders();
       } catch (err) {
         console.error("Order history error:", err);
         setError(err.message || "Unable to load orders. Please try again.");
@@ -105,38 +124,187 @@ function OrderHistory() {
       }
     };
 
-    fetchOrders();
-  }, []);
+    loadOrders();
+  }, [fetchOrders]);
 
-  // CANCEL CUSTOMER ORDER
-  const handleCancelOrder = async (order) => {
-    const canCancel =
-      order.status === "Pending Payment" &&
-      order.payment_status !== "paid";
+  //* RETURN ELIGIBILITY
+  const isReturnWindowOpen = (order) => {
+    if (currentTime === null || order.status !== "Delivered" || !order.delivered_at) {
+      return false;
+    }
 
-    if (!canCancel || cancelingOrderId !== null) {
+    const deliveredDate = new Date(order.delivered_at);
+
+    if (Number.isNaN(deliveredDate.getTime())) {
+      return false;
+    }
+
+    const sevenDays = 7 * 24 * 60 * 60 * 1000;
+    const elapsed = currentTime - deliveredDate.getTime();
+
+    return elapsed >= 0 && elapsed <= sevenDays;
+  };
+
+  //* GET RETURNS FOR A PARTICULAR ORDER ITEM
+  const getItemReturns = (order, item) => {
+    return (order.returns || []).filter(
+      (returnItem) => Number(returnItem.order_item_id) === Number(item.id),
+    );
+  };
+
+  //* CALCULATE REMAINING RETURNABLE QUANTITY
+  const getRemainingQuantity = (order, item) => {
+    const requestedQuantity = getItemReturns(order, item)
+      .filter(
+        (returnItem) => String(returnItem.status).toLowerCase() !== "rejected",
+      )
+      .reduce(
+        (total, returnItem) => total + Number(returnItem.quantity || 0),
+        0,
+      );
+
+    return Math.max(0, Number(item.quantity || 0) - requestedQuantity);
+  };
+
+  //* OPEN RETURN MODAL
+  const openReturnModal = (order, item) => {
+    const remaining = getRemainingQuantity(order, item);
+
+    if (!isReturnWindowOpen(order) || remaining <= 0) {
       return;
     }
+
+    setReturnSelection({ order, item });
+    setReturnQuantity(1);
+    setReturnReason("");
+    setReturnError("");
+    setReturnSuccess("");
+  };
+
+  const closeReturnModal = () => {
+    if (submittingReturn) return;
+
+    setReturnSelection(null);
+    setReturnError("");
+    setReturnSuccess("");
+  };
+
+  //* SUBMIT RETURN REQUEST
+  const handleReturnRequest = async (event) => {
+    event.preventDefault();
+
+    if (!returnSelection || submittingReturn) return;
+
+    const { order, item } = returnSelection;
+    const remaining = getRemainingQuantity(order, item);
+
+    if (!returnReason) {
+      setReturnError("Please select a reason for returning this product.");
+      return;
+    }
+
+    if (
+      !Number.isInteger(Number(returnQuantity)) ||
+      Number(returnQuantity) < 1 ||
+      Number(returnQuantity) > remaining
+    ) {
+      setReturnError("Please select a valid return quantity.");
+      return;
+    }
+
+    try {
+      setSubmittingReturn(true);
+      setReturnError("");
+
+      const token = getToken();
+
+      if (!token) {
+        throw new Error("Please login to request a return.");
+      }
+
+      const response = await fetch(
+        `${API_BASE_URL}/orders/${order.id}/returns`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            orderItemId: item.id,
+            quantity: Number(returnQuantity),
+            reason: returnReason,
+          }),
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to submit return request.");
+      }
+
+      const newReturn = {
+        id: data.returnId,
+        order_id: order.id,
+        order_item_id: item.id,
+        quantity: Number(returnQuantity),
+        reason: returnReason,
+        status: data.status || "Requested",
+        created_at: new Date().toISOString(),
+      };
+
+      setOrders((previousOrders) =>
+        previousOrders.map((existingOrder) =>
+          existingOrder.id === order.id
+            ? {
+                ...existingOrder,
+                returns: [...(existingOrder.returns || []), newReturn],
+              }
+            : existingOrder,
+        ),
+      );
+
+      setReturnSuccess(
+        data.message || "Your return request has been submitted successfully.",
+      );
+
+      setTimeout(() => {
+        setReturnSelection(null);
+        setReturnSuccess("");
+      }, 1800);
+    } catch (err) {
+      console.error("Return Request Error:", err);
+      setReturnError(err.message || "Unable to submit your return request.");
+    } finally {
+      setSubmittingReturn(false);
+    }
+  };
+
+  //* CANCEL CUSTOMER ORDER
+  const handleCancelOrder = async (order) => {
+    const canCancel =
+      order.status === "Pending Payment" && order.payment_status !== "paid";
+
+    if (!canCancel || cancelingOrderId !== null) return;
 
     const confirmed = window.confirm(
       `Are you sure you want to cancel order #${order.order_number}? This action cannot be undone.`,
     );
 
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed) return;
 
     try {
       setCancelingOrderId(order.id);
 
-      const token = localStorage.getItem("token");
+      const token = getToken();
 
       if (!token) {
         throw new Error("Please login to cancel your order.");
       }
 
       const response = await fetch(
-        `http://localhost:5000/api/orders/${order.order_number || order.id}/cancel`,
+        `${API_BASE_URL}/orders/${order.order_number || order.id}/cancel`,
         {
           method: "PATCH",
           headers: {
@@ -152,12 +320,9 @@ function OrderHistory() {
         throw new Error(data.message || "Unable to cancel this order.");
       }
 
-      // UPDATE ORDER STATUS IMMEDIATELY
       setOrders((previousOrders) =>
         previousOrders.map((item) =>
-          item.id === order.id
-            ? { ...item, status: "Cancelled" }
-            : item,
+          item.id === order.id ? { ...item, status: "Cancelled" } : item,
         ),
       );
 
@@ -241,10 +406,7 @@ function OrderHistory() {
     return result;
   }, [orders, search, statusFilter, dateFilter, sortBy]);
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredOrders.length / pageSize),
-  );
+  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / pageSize));
 
   const paginatedOrders = filteredOrders.slice(
     (currentPage - 1) * pageSize,
@@ -283,6 +445,16 @@ function OrderHistory() {
     if (value.includes("pending")) return "pending";
 
     return "default";
+  };
+
+  const getReturnStatusClass = (status) => {
+    const value = String(status || "").toLowerCase();
+
+    if (value === "approved") return "approved";
+    if (value === "rejected") return "rejected";
+    if (value === "picked up") return "picked-up";
+
+    return "requested";
   };
 
   return (
@@ -371,7 +543,6 @@ function OrderHistory() {
               <div className="history-filter-grid">
                 <div className="history-search-box">
                   <Search size={17} />
-
                   <input
                     type="text"
                     placeholder="Search orders or handmade creations..."
@@ -442,7 +613,6 @@ function OrderHistory() {
               <Package size={42} />
               <h2>No orders yet</h2>
               <p>Your handmade journey begins with your first cozy creation.</p>
-
               <Link to="/" className="history-shop-btn">
                 EXPLORE OUR CREATIONS
                 <ArrowRight size={16} />
@@ -453,7 +623,6 @@ function OrderHistory() {
               <Search size={40} />
               <h2>No matching orders</h2>
               <p>Try changing your search or filters.</p>
-
               <button className="history-reset-btn" onClick={resetFilters}>
                 CLEAR FILTERS
               </button>
@@ -464,8 +633,11 @@ function OrderHistory() {
                 <AnimatePresence mode="popLayout">
                   {paginatedOrders.map((order, index) => {
                     const canCancel =
-                      order.status === "Pending Payment" &&
-                      order.payment_status !== "paid";
+                      ["Pending Payment", "Processing"].includes(
+                        order.status,
+                      ) && order.payment_status !== "paid";
+
+                    const canRequestReturn = isReturnWindowOpen(order);
 
                     return (
                       <motion.article
@@ -499,7 +671,6 @@ function OrderHistory() {
 
                         <div className="history-order-date">
                           <CalendarDays size={15} />
-
                           {order.created_at
                             ? new Date(order.created_at).toLocaleDateString(
                                 "en-IN",
@@ -512,31 +683,96 @@ function OrderHistory() {
                             : "Date unavailable"}
                         </div>
 
-                        <div className="history-order-products">
-                          {(order.items || []).map((item, itemIndex) => (
-                            <motion.div
-                              className="history-product"
-                              key={`${item.product_id}-${item.color}-${itemIndex}`}
-                              initial={{ opacity: 0, x: -15 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={{
-                                delay: index * 0.08 + itemIndex * 0.06,
-                              }}
-                            >
-                              <img
-                                src={item.product_image}
-                                alt={item.product_name}
-                              />
+                        {order.status === "Delivered" && (
+                          <div className="history-return-window">
+                            <RefreshCw size={15} />
+                            {canRequestReturn
+                              ? "Eligible for return within 7 days of delivery."
+                              : "The 7-day return window has closed or delivery date is unavailable."}
+                          </div>
+                        )}
 
-                              <div>
-                                <strong>{item.product_name}</strong>
-                                <span>
-                                  {item.color || "Original"} · Qty{" "}
-                                  {item.quantity || 1}
-                                </span>
-                              </div>
-                            </motion.div>
-                          ))}
+                        <div className="history-order-products">
+                          {(order.items || []).map((item, itemIndex) => {
+                            const itemReturns = getItemReturns(order, item);
+                            const remainingQuantity = getRemainingQuantity(
+                              order,
+                              item,
+                            );
+
+                            return (
+                              <motion.div
+                                className="history-product-wrapper"
+                                key={`${item.id || item.product_id}-${itemIndex}`}
+                                initial={{ opacity: 0, x: -15 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{
+                                  delay: index * 0.08 + itemIndex * 0.06,
+                                }}
+                              >
+                                <div className="history-product">
+                                  <img
+                                    src={item.product_image}
+                                    alt={item.product_name}
+                                  />
+
+                                  <div>
+                                    <strong>{item.product_name}</strong>
+                                    <span>
+                                      {item.color || "Original"} · Qty{" "}
+                                      {item.quantity || 1}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                {itemReturns.length > 0 && (
+                                  <div className="history-return-list">
+                                    {itemReturns.map((returnItem) => (
+                                      <div
+                                        className="history-return-entry"
+                                        key={returnItem.id}
+                                      >
+                                        <div>
+                                          <span>
+                                            Return · Qty {returnItem.quantity}
+                                          </span>
+                                          <small>{returnItem.reason}</small>
+                                        </div>
+
+                                        <span
+                                          className={`history-return-status history-return-status-${getReturnStatusClass(
+                                            returnItem.status,
+                                          )}`}
+                                        >
+                                          {returnItem.status}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+
+                                {canRequestReturn && remainingQuantity > 0 && (
+                                  <div className="history-product-return-action">
+                                    <span>
+                                      {remainingQuantity} item
+                                      {remainingQuantity > 1 ? "s" : ""}{" "}
+                                      eligible for return
+                                    </span>
+
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        openReturnModal(order, item)
+                                      }
+                                    >
+                                      <RefreshCw size={13} />
+                                      REQUEST RETURN
+                                    </button>
+                                  </div>
+                                )}
+                              </motion.div>
+                            );
+                          })}
                         </div>
 
                         <div className="history-order-bottom">
@@ -606,6 +842,131 @@ function OrderHistory() {
           CONTINUE SHOPPING
         </Link>
       </motion.div>
+
+      {/* RETURN REQUEST MODAL */}
+      <AnimatePresence>
+        {returnSelection && (
+          <motion.div
+            className="return-modal-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={closeReturnModal}
+          >
+            <motion.div
+              className="return-modal"
+              initial={{ opacity: 0, y: 35, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.97 }}
+              transition={{ duration: 0.3 }}
+              onClick={(event) => event.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="return-modal-title"
+            >
+              <button
+                type="button"
+                className="return-modal-close"
+                onClick={closeReturnModal}
+                disabled={submittingReturn}
+                aria-label="Close return form"
+              >
+                <X size={19} />
+              </button>
+
+              {returnSuccess ? (
+                <div className="return-success">
+                  <CheckCircle2 size={45} />
+                  <h2>Request Submitted</h2>
+                  <p>{returnSuccess}</p>
+                </div>
+              ) : (
+                <>
+                  <span className="return-modal-eyebrow">THE COZY STITCH</span>
+                  <h2 id="return-modal-title">
+                    Request a <i>Return.</i>
+                  </h2>
+                  <p className="return-modal-description">
+                    Tell us why you would like to return this handmade creation.
+                  </p>
+
+                  <div className="return-modal-product">
+                    <img
+                      src={returnSelection.item.product_image}
+                      alt={returnSelection.item.product_name}
+                    />
+                    <div>
+                      <strong>{returnSelection.item.product_name}</strong>
+                      <span>Order #{returnSelection.order.order_number}</span>
+                    </div>
+                  </div>
+
+                  <form onSubmit={handleReturnRequest}>
+                    <label htmlFor="return-quantity">RETURN QUANTITY</label>
+                    <select
+                      id="return-quantity"
+                      value={returnQuantity}
+                      onChange={(event) =>
+                        setReturnQuantity(Number(event.target.value))
+                      }
+                      disabled={submittingReturn}
+                    >
+                      {Array.from(
+                        {
+                          length: getRemainingQuantity(
+                            returnSelection.order,
+                            returnSelection.item,
+                          ),
+                        },
+                        (_, index) => index + 1,
+                      ).map((quantity) => (
+                        <option key={quantity} value={quantity}>
+                          {quantity}
+                        </option>
+                      ))}
+                    </select>
+
+                    <label htmlFor="return-reason">REASON FOR RETURN</label>
+                    <select
+                      id="return-reason"
+                      value={returnReason}
+                      onChange={(event) => setReturnReason(event.target.value)}
+                      disabled={submittingReturn}
+                    >
+                      <option value="">Select a reason</option>
+                      {RETURN_REASONS.map((reason) => (
+                        <option key={reason} value={reason}>
+                          {reason}
+                        </option>
+                      ))}
+                    </select>
+
+                    {returnError && (
+                      <p className="return-form-error">{returnError}</p>
+                    )}
+
+                    <p className="return-policy-note">
+                      Return requests are subject to approval. Refund processing
+                      is handled separately according to the store's return
+                      policy.
+                    </p>
+
+                    <button
+                      type="submit"
+                      className="return-submit-btn"
+                      disabled={submittingReturn}
+                    >
+                      {submittingReturn
+                        ? "SUBMITTING..."
+                        : "SUBMIT RETURN REQUEST"}
+                    </button>
+                  </form>
+                </>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.main>
   );
 }

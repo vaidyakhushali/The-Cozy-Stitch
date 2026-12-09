@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -11,10 +10,11 @@ import {
   Pencil,
   Save,
   Heart,
+  ImagePlus,
+  Upload,
 } from "lucide-react";
+import { API_BASE_URL } from "../config/api";
 import "../styles/AdminProducts.css";
-
-const API_URL = "http://localhost:5000/api";
 
 const emptyForm = {
   name: "",
@@ -27,6 +27,26 @@ const emptyForm = {
   stock: "",
 };
 
+const getImageUrl = (image) => {
+  if (!image || typeof image !== "string") return "";
+
+  const trimmedImage = image.trim();
+
+  if (!trimmedImage) return "";
+
+  if (
+    trimmedImage.startsWith("http://") ||
+    trimmedImage.startsWith("https://") ||
+    trimmedImage.startsWith("data:")
+  ) {
+    return trimmedImage;
+  }
+
+  const backendUrl = API_BASE_URL.replace(/\/api\/?$/, "");
+
+  return `${backendUrl}${trimmedImage.startsWith("/") ? "" : "/"}${trimmedImage}`;
+};
+
 function AdminProducts() {
   const [products, setProducts] = useState([]);
   const [showForm, setShowForm] = useState(false);
@@ -35,11 +55,19 @@ function AdminProducts() {
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState(emptyForm);
 
-  const getToken = () => localStorage.getItem("token");
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [removeExistingImage, setRemoveExistingImage] = useState(false);
+  const [previewError, setPreviewError] = useState(false);
+
+  const getToken = () =>
+    localStorage.getItem("token") ||
+    localStorage.getItem("authToken") ||
+    localStorage.getItem("TheCozyStitchToken");
 
   const loadProducts = useCallback(async () => {
     try {
-      const response = await fetch(`${API_URL}/products`);
+      const response = await fetch(`${API_BASE_URL}/products`);
 
       if (!response.ok) {
         throw new Error("Failed to fetch products.");
@@ -78,6 +106,15 @@ function AdminProducts() {
     };
   }, [loadProducts]);
 
+  //*CLEAN UP IMAGE PREVIEW URL
+  useEffect(() => {
+    return () => {
+      if (imagePreview.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -87,14 +124,63 @@ function AdminProducts() {
     }));
   };
 
+  //*IMAGE UPLOAD
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+      alert("Please select a JPG, PNG or WEBP image.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Image size must not exceed 5 MB.");
+      e.target.value = "";
+      return;
+    }
+
+    setSelectedImage(file);
+    setImagePreview(URL.createObjectURL(file));
+    setPreviewError(false);
+    setRemoveExistingImage(false);
+  };
+
+  const handleRemoveImage = () => {
+    setSelectedImage(null);
+    setImagePreview("");
+    setPreviewError(false);
+    setRemoveExistingImage(true);
+
+    const fileInput = document.getElementById("product-image-input");
+
+    if (fileInput) {
+      fileInput.value = "";
+    }
+  };
+
+  const resetImage = () => {
+    setSelectedImage(null);
+    setImagePreview("");
+    setPreviewError(false);
+    setRemoveExistingImage(false);
+  };
+
+  //*ADD PRODUCT
   const openAddForm = () => {
     setEditingId(null);
     setFormData(emptyForm);
+    resetImage();
     setShowForm(true);
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  //*EDIT PRODUCT
   const handleEdit = (product) => {
     setEditingId(product.id);
 
@@ -109,16 +195,24 @@ function AdminProducts() {
       stock: product.stock ?? 0,
     });
 
+    setSelectedImage(null);
+    setImagePreview(getImageUrl(product.image));
+    setPreviewError(false);
+    setRemoveExistingImage(false);
+
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  //*CLOSE FORM
   const closeForm = () => {
     setShowForm(false);
     setEditingId(null);
     setFormData(emptyForm);
+    resetImage();
   };
 
+  //*SAVE PRODUCT
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -131,28 +225,41 @@ function AdminProducts() {
 
     setSaving(true);
 
-    const productData = {
-      ...formData,
-      price: Number(formData.price),
-      old_price: formData.old_price
-        ? Number(formData.old_price)
-        : null,
-      stock: Number(formData.stock),
-    };
+    const productData = new FormData();
+
+    productData.append("name", formData.name.trim());
+    productData.append("category", formData.category);
+    productData.append("price", Number(formData.price));
+
+    productData.append(
+      "old_price",
+      formData.old_price ? Number(formData.old_price) : "",
+    );
+
+    productData.append("tag", formData.tag);
+    productData.append("description", formData.description);
+    productData.append("stock", Number(formData.stock));
+
+    if (selectedImage) {
+      productData.append("image", selectedImage);
+    } else if (removeExistingImage) {
+      productData.append("image", "");
+    } else if (editingId) {
+      productData.append("image", formData.image);
+    }
 
     try {
       const response = await fetch(
         editingId
-          ? `${API_URL}/products/${editingId}`
-          : `${API_URL}/products`,
+          ? `${API_BASE_URL}/products/${editingId}`
+          : `${API_BASE_URL}/products`,
         {
           method: editingId ? "PUT" : "POST",
           headers: {
-            "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify(productData),
-        }
+          body: productData,
+        },
       );
 
       const data = await response.json();
@@ -164,7 +271,7 @@ function AdminProducts() {
       alert(
         editingId
           ? "Creation updated successfully!"
-          : "New creation added successfully!"
+          : "New creation added successfully!",
       );
 
       closeForm();
@@ -177,9 +284,10 @@ function AdminProducts() {
     }
   };
 
+  //*DELETE PRODUCT
   const handleDelete = async (id) => {
     const confirmDelete = window.confirm(
-      "Are you sure you want to remove this handmade creation?"
+      "Are you sure you want to remove this handmade creation?",
     );
 
     if (!confirmDelete) return;
@@ -192,7 +300,7 @@ function AdminProducts() {
     }
 
     try {
-      const response = await fetch(`${API_URL}/products/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/products/${id}`, {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -206,7 +314,7 @@ function AdminProducts() {
       }
 
       setProducts((previous) =>
-        previous.filter((product) => product.id !== id)
+        previous.filter((product) => product.id !== id),
       );
 
       alert("Creation removed successfully!");
@@ -219,78 +327,66 @@ function AdminProducts() {
   const formatPrice = (price) =>
     `₹${Number(price || 0).toLocaleString("en-IN")}`;
 
+  //*HANDLE BROKEN PRODUCT IMAGES
+  const handleProductImageError = (e) => {
+    e.currentTarget.style.display = "none";
+
+    const placeholder = e.currentTarget.parentElement.querySelector(
+      ".admin-product-image-placeholder",
+    );
+
+    if (placeholder) {
+      placeholder.style.display = "grid";
+    }
+  };
+
   return (
     <div className="admin-products-page">
-      <aside className="admin-products-sidebar">
-        <Link to="/" className="admin-products-brand">
-          THE COZY STITCH
-        </Link>
-
-        <p className="admin-sidebar-label">MANAGEMENT STUDIO</p>
-
-        <Link to="/admin" className="admin-side-link">
-          <Package size={17} />
-          Dashboard
-        </Link>
-
-        <Link to="/admin/products" className="admin-side-link active">
-          <Package size={17} />
-          Products
-        </Link>
-
-        <Link to="/orders" className="admin-side-link">
-          <Heart size={17} />
-          Orders
-        </Link>
-
-        <Link to="/" className="admin-side-link">
-          <ArrowLeft size={17} />
-          View Store
-        </Link>
-
-        <div className="admin-products-sidebar-bottom">
-          <span>THE COZY STITCH</span>
-          <p>HANDMADE WITH LOVE, STITCH BY STITCH</p>
-        </div>
-      </aside>
-
       <main className="admin-products-main">
+        {/* HEADER */}
         <motion.header
           className="admin-products-header"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
         >
-          <div>
-            <p className="admin-eyebrow">
-              THE COZY STITCH / INVENTORY
-            </p>
+          <div className="admin-products-heading-content">
+            <p className="admin-eyebrow">THE COZY STITCH / INVENTORY</p>
 
             <h1>
               Your Handmade <i>Collection.</i>
             </h1>
 
-            <p>
-              Every little creation deserves a beautiful place.
-            </p>
+            <p>Every little creation deserves a beautiful place.</p>
           </div>
 
-          <button
-            className="admin-add-product-btn"
-            onClick={openAddForm}
-          >
-            <Plus size={17} />
-            Add Creation
-          </button>
+          <div className="admin-products-header-actions">
+            <Link to="/admin" className="admin-back-dashboard">
+              <ArrowLeft size={16} />
+              Dashboard
+            </Link>
+
+            <button
+              type="button"
+              className="admin-add-product-btn"
+              onClick={openAddForm}
+            >
+              <Plus size={17} />
+              Add Creation
+            </button>
+          </div>
         </motion.header>
 
+        {/* ADD / EDIT FORM */}
         <AnimatePresence>
           {showForm && (
             <motion.form
               className="admin-product-form"
               onSubmit={handleSubmit}
-              initial={{ opacity: 0, y: 20, height: 0 }}
-              animate={{ opacity: 1, y: 0, height: "auto" }}
-              exit={{ opacity: 0, y: 15, height: 0 }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 15 }}
+              transition={{ duration: 0.3 }}
             >
               <div className="admin-form-heading">
                 <div>
@@ -300,9 +396,7 @@ function AdminProducts() {
                       : "A NEW LITTLE CREATION"}
                   </span>
 
-                  <h2>
-                    {editingId ? "Edit Product" : "Add New Product"}
-                  </h2>
+                  <h2>{editingId ? "Edit Product" : "Add New Product"}</h2>
                 </div>
 
                 <button
@@ -354,14 +448,6 @@ function AdminProducts() {
                 />
 
                 <input
-                  name="image"
-                  type="url"
-                  placeholder="Product Image URL"
-                  value={formData.image}
-                  onChange={handleChange}
-                />
-
-                <input
                   name="tag"
                   placeholder="Tag (BESTSELLER / NEW)"
                   value={formData.tag}
@@ -380,6 +466,64 @@ function AdminProducts() {
                 />
               </div>
 
+              {/* IMAGE UPLOAD */}
+              <div className="admin-image-upload-section">
+                <label className="admin-image-upload-label">
+                  Product Image
+                </label>
+
+                <input
+                  id="product-image-input"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleImageChange}
+                  hidden
+                />
+
+                {imagePreview && !previewError ? (
+                  <div className="admin-image-preview-wrapper">
+                    <img
+                      src={imagePreview}
+                      alt="Product preview"
+                      className="admin-image-preview"
+                      onError={() => setPreviewError(true)}
+                    />
+
+                    <div className="admin-image-preview-actions">
+                      <label
+                        htmlFor="product-image-input"
+                        className="admin-change-image-btn"
+                      >
+                        <Upload size={16} />
+                        Change Image
+                      </label>
+
+                      <button
+                        type="button"
+                        className="admin-remove-image-btn"
+                        onClick={handleRemoveImage}
+                      >
+                        <Trash2 size={16} />
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <label
+                    htmlFor="product-image-input"
+                    className="admin-image-upload-box"
+                  >
+                    <ImagePlus size={32} />
+
+                    <strong>Browse Product Image</strong>
+
+                    <span>Click to select an image from your computer</span>
+
+                    <small>JPG, PNG, WEBP · Maximum 5 MB</small>
+                  </label>
+                )}
+              </div>
+
               <textarea
                 name="description"
                 placeholder="Tell customers about this handmade creation..."
@@ -393,6 +537,7 @@ function AdminProducts() {
                 disabled={saving}
               >
                 <Save size={16} />
+
                 {saving
                   ? "SAVING..."
                   : editingId
@@ -403,11 +548,13 @@ function AdminProducts() {
           )}
         </AnimatePresence>
 
+        {/* PRODUCT SECTION */}
         <section className="admin-products-section">
           <div className="admin-products-section-heading">
             <div>
               <span className="admin-eyebrow">YOUR INVENTORY</span>
               <h2>All Creations</h2>
+
               <p>
                 {products.length} handmade{" "}
                 {products.length === 1 ? "creation" : "creations"} in your store
@@ -426,7 +573,7 @@ function AdminProducts() {
               <h3>Your collection is waiting.</h3>
               <p>Add your first handmade creation to get started.</p>
 
-              <button onClick={openAddForm}>
+              <button type="button" onClick={openAddForm}>
                 <Plus size={16} />
                 ADD YOUR FIRST CREATION
               </button>
@@ -458,22 +605,30 @@ function AdminProducts() {
                   }}
                   whileHover={{ y: -6 }}
                 >
+                  {/* PRODUCT IMAGE WITH FALLBACK */}
                   <div className="admin-product-image">
-                    {product.image ? (
+                    {product.image && (
                       <img
-                        src={product.image}
+                        src={getImageUrl(product.image)}
                         alt={product.name}
                         loading="lazy"
+                        onError={handleProductImageError}
                       />
-                    ) : (
-                      <div className="admin-product-image-placeholder">
-                        <Package size={36} />
-                      </div>
                     )}
+
+                    <div
+                      className="admin-product-image-placeholder"
+                      style={{
+                        display: product.image ? "none" : "grid",
+                      }}
+                    >
+                      <Package size={36} />
+                    </div>
 
                     {product.tag && <span>{product.tag}</span>}
                   </div>
 
+                  {/* PRODUCT DETAILS */}
                   <div className="admin-product-info">
                     <p>{product.category || "HANDMADE"}</p>
                     <h3>{product.name}</h3>
@@ -487,12 +642,11 @@ function AdminProducts() {
                     </div>
 
                     <div className="admin-product-bottom">
-                      <span>
-                        Stock: {product.stock ?? 0}
-                      </span>
+                      <span>Stock: {product.stock ?? 0}</span>
 
                       <div className="admin-product-actions">
                         <button
+                          type="button"
                           className="admin-edit-btn"
                           onClick={() => handleEdit(product)}
                           title="Edit creation"
@@ -502,12 +656,13 @@ function AdminProducts() {
                         </button>
 
                         <button
+                          type="button"
                           className="admin-delete-btn"
                           onClick={() => handleDelete(product.id)}
                           title="Delete creation"
                           aria-label={`Delete ${product.name}`}
                         >
-                          <Trash2 size={17} />
+                          <Trash2 size={17} /> 
                         </button>
                       </div>
                     </div>
@@ -516,10 +671,12 @@ function AdminProducts() {
               ))}
             </motion.div>
           )}
-        </section>
+        </section> 
 
-        <footer className="admin-products-footer">
-          MADE WITH LOVE, STITCH BY STITCH <Heart size={13} />
+        {/* FOOTER */}
+        <footer className="admin-products-footer">  
+          MADE WITH LOVE, STITCH BY STITCH
+          <Heart size={13} />
         </footer>
       </main>
     </div>

@@ -1,44 +1,31 @@
 
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
+import {
+    motion,
+    AnimatePresence,
+    useMotionValueEvent,
+    useReducedMotion,
+    useScroll,
+} from "framer-motion";
 import { ArrowUp } from "lucide-react";
 import "../styles/ScrollProgress.css";
 
 function ScrollProgress() {
-    const [progress, setProgress] = useState(0);
-    const [showButton, setShowButton] = useState(false);
+    const { scrollY, scrollYProgress } = useScroll();
+    const prefersReducedMotion = useReducedMotion();
+    const [showButton, setShowButton] = useState(() => window.scrollY > 300);
 
-    useEffect(() => {
-        const updateScroll = () => {
-            const scrollTop = window.scrollY;
-            const scrollHeight =
-                document.documentElement.scrollHeight -
-                window.innerHeight;
-
-            const percentage =
-                scrollHeight > 0
-                    ? (scrollTop / scrollHeight) * 100
-                    : 0;
-
-            setProgress(Math.min(100, Math.max(0, percentage)));
-            setShowButton(scrollTop > 300);
-        };
-
-        updateScroll();
-
-        window.addEventListener("scroll", updateScroll);
-        window.addEventListener("resize", updateScroll);
-
-        return () => {
-            window.removeEventListener("scroll", updateScroll);
-            window.removeEventListener("resize", updateScroll);
-        };
-    }, []);
+    useMotionValueEvent(scrollY, "change", (latest) => {
+        const shouldShow = latest > 300;
+        setShowButton((current) =>
+            current === shouldShow ? current : shouldShow,
+        );
+    });
 
     const goToTop = () => {
         window.scrollTo({
             top: 0,
-            behavior: "smooth",
+            behavior: prefersReducedMotion ? "instant" : "smooth",
         });
     };
 
@@ -47,7 +34,10 @@ function ScrollProgress() {
             <div className="scroll-progress-track">
                 <motion.div
                     className="scroll-progress-fill"
-                    style={{ width: `${progress}%` }}
+                    style={{
+                        scaleX: scrollYProgress,
+                        transformOrigin: "left",
+                    }}
                 />
             </div>
 

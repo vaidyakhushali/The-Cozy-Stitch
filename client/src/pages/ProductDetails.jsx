@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -13,53 +12,60 @@ import {
   MessageCircle,
 } from "lucide-react";
 
+import { API_BASE_URL } from "../config/api";
+import { normalizeProduct } from "../utils/products";
 import "../styles/ProductDetails.css";
-
-/* =========================================
-   PRODUCT CATALOG — MATCHES SHOP.JSX
-========================================= */
-
-const flowerImage =
-  "https://images.unsplash.com/photo-1789406075648-fd2688a93865?auto=format&fit=crop&w=1000&q=90";
-
-const plushieImage =
-  "https://images.unsplash.com/photo-1753370241593-9cc8c17d7434?auto=format&fit=crop&w=1000&q=90";
-
-const accessoryImage =
-  "https://images.unsplash.com/photo-1752154969863-eaa74eaad97f?auto=format&fit=crop&w=1000&q=90";
 
 const colorPalettes = {
   bouquets: [
-    "Blush Pink", "Baby Pink", "Ivory", "Lavender",
-    "Peach", "Red", "Pastel Yellow",
+    "Blush Pink",
+    "Baby Pink",
+    "Ivory",
+    "Lavender",
+    "Peach",
+    "Red",
+    "Pastel Yellow",
   ],
   bags: [
-    "Cream", "Chocolate Brown", "Black", "Dusty Rose",
-    "Sage Green", "Lavender", "Beige",
+    "Cream",
+    "Chocolate Brown",
+    "Black",
+    "Dusty Rose",
+    "Sage Green",
+    "Lavender",
+    "Beige",
   ],
-  plushies: [
-    "Ivory", "Baby Pink", "Caramel", "White",
-    "Grey", "Lavender",
-  ],
+  plushies: ["Ivory", "Baby Pink", "Caramel", "White", "Grey", "Lavender"],
   keychains: [
-    "Caramel", "Chocolate Brown", "Cream",
-    "White", "Baby Pink", "Honey Yellow",
+    "Caramel",
+    "Chocolate Brown",
+    "Cream",
+    "White",
+    "Baby Pink",
+    "Honey Yellow",
   ],
   "home-decor": [
-    "Ivory", "Blush Pink", "Sage Green",
-    "Beige", "Lavender", "Chocolate Brown",
+    "Ivory",
+    "Blush Pink",
+    "Sage Green",
+    "Beige",
+    "Lavender",
+    "Chocolate Brown",
   ],
   accessories: [
-    "Baby Pink", "Cream", "Black",
-    "Lavender", "Peach", "Sage Green",
+    "Baby Pink",
+    "Cream",
+    "Black",
+    "Lavender",
+    "Peach",
+    "Sage Green",
   ],
 };
 
 const descriptions = {
   bouquets:
     "A beautiful handmade crochet flower creation, carefully stitched with soft yarn. A forever keepsake made to bring warmth and happiness to every special moment.",
-  bags:
-    "A stylish handmade crochet accessory, designed for everyday adventures. Carefully crafted with durable yarn and a beautiful textured finish.",
+  bags: "A stylish handmade crochet accessory, designed for everyday adventures. Carefully crafted with durable yarn and a beautiful textured finish.",
   plushies:
     "Meet your new little companion! This adorable amigurumi creation is lovingly crocheted using soft yarn, making it a sweet gift for someone special.",
   keychains:
@@ -69,44 +75,6 @@ const descriptions = {
   accessories:
     "A charming handmade accessory, carefully crocheted with soft yarn. A little detail that adds personality and handmade beauty to your everyday style.",
 };
-
-const rawProducts = [
-  [1, "Blush Bloom Bouquet", "FLOWERS", "bouquets", 1499, 1799, flowerImage, "BESTSELLER"],
-  [2, "Dahlia Crochet Tote", "BAGS", "bags", 1899, 2299, flowerImage, "POPULAR"],
-  [3, "Little Bunny", "PLUSHIES", "plushies", 899, 1099, plushieImage, "NEW"],
-  [4, "Teddy Bear Keychain", "KEYCHAINS", "keychains", 399, 499, accessoryImage, "FAVOURITE"],
-  [5, "Pastel Tulip Bouquet", "FLOWERS", "bouquets", 1299, 1599, flowerImage, "NEW"],
-  [6, "Sunflower Mini Bouquet", "FLOWERS", "bouquets", 999, 1199, flowerImage, "POPULAR"],
-  [7, "Cherry Blossom Stem", "FLOWERS", "bouquets", 499, 599, flowerImage, "HANDMADE"],
-  [8, "Everyday Crochet Sling", "BAGS", "bags", 1599, 1899, flowerImage, "BESTSELLER"],
-  [9, "Cloud Nine Shoulder Bag", "BAGS", "bags", 2199, 2599, flowerImage, "NEW"],
-  [10, "Mini Daisy Pouch", "BAGS", "bags", 799, 999, flowerImage, "FAVOURITE"],
-  [11, "Sleepy Cat Plushie", "PLUSHIES", "plushies", 999, 1199, plushieImage, "POPULAR"],
-  [12, "Mini Teddy Plushie", "PLUSHIES", "plushies", 699, 849, plushieImage, "HANDMADE"],
-  [13, "Strawberry Bear", "PLUSHIES", "plushies", 1199, 1399, plushieImage, "NEW"],
-  [14, "Daisy Flower Keychain", "KEYCHAINS", "keychains", 299, 399, accessoryImage, "FAVOURITE"],
-  [15, "Mini Heart Keychain", "KEYCHAINS", "keychains", 249, 349, accessoryImage, "POPULAR"],
-  [16, "Bow Charm Keychain", "KEYCHAINS", "keychains", 349, 449, accessoryImage, "NEW"],
-  [17, "Crochet Daisy Coasters", "HOME DECOR", "home-decor", 599, 749, flowerImage, "HANDMADE"],
-  [18, "Soft Yarn Cushion", "HOME DECOR", "home-decor", 1299, 1499, flowerImage, "POPULAR"],
-  [19, "Crochet Scrunchie Set", "ACCESSORIES", "accessories", 399, 499, accessoryImage, "FAVOURITE"],
-  [20, "Pastel Flower Hair Clip", "ACCESSORIES", "accessories", 299, 399, accessoryImage, "NEW"],
-];
-
-const products = rawProducts.map(
-  ([id, name, category, collection, price, oldPrice, image, tag]) => ({
-    id,
-    name,
-    category,
-    collection,
-    price,
-    oldPrice,
-    image,
-    tag,
-    description: descriptions[collection],
-    yarnColors: colorPalettes[collection],
-  })
-);
 
 const occasions = [
   "Birthday",
@@ -142,16 +110,84 @@ const initialGiftDetails = {
 
 function ProductDetails() {
   const { id } = useParams();
+  const [product, setProduct] = useState(null);
+  const [loadState, setLoadState] = useState("loading");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
 
-  const product = products.find((item) => item.id === Number(id));
+  useEffect(() => {
+    const controller = new AbortController();
 
-  if (!product) {
+    const fetchProduct = async () => {
+      setLoadState("loading");
+      setErrorMessage("");
+
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/products/${encodeURIComponent(id)}`,
+          { signal: controller.signal },
+        );
+        const data = await response.json();
+
+        if (!response.ok) {
+          const error = new Error(data.message || "Unable to load product.");
+          error.status = response.status;
+          throw error;
+        }
+
+        setProduct(normalizeProduct(data));
+        setLoadState("success");
+      } catch (error) {
+        if (error.name === "AbortError") return;
+
+        setErrorMessage(
+          error.message || "Unable to load this handmade creation.",
+        );
+        setLoadState(error.status === 404 ? "notFound" : "error");
+      }
+    };
+
+    fetchProduct();
+
+    return () => controller.abort();
+  }, [id, retryCount]);
+
+  if (loadState === "loading") {
     return (
-      <div className="product-not-found">
+      <main
+        className="product-details-feedback"
+        role="status"
+        aria-live="polite"
+      >
+        <ShoppingBag size={36} strokeWidth={1} />
+        <h1>Finding your handmade creation...</h1>
+      </main>
+    );
+  }
+
+  if (loadState === "notFound") {
+    return (
+      <main className="product-details-feedback">
         <h2>Handmade creation not found</h2>
-        <p>This little creation isn't available right now.</p>
+        <p>{errorMessage}</p>
         <Link to="/shop">Return to Shop</Link>
-      </div>
+      </main>
+    );
+  }
+
+  if (loadState === "error") {
+    return (
+      <main className="product-details-feedback" role="alert">
+        <h2>We couldn't load this creation.</h2>
+        <p>{errorMessage}</p>
+        <button
+          type="button"
+          onClick={() => setRetryCount((count) => count + 1)}
+        >
+          Try again
+        </button>
+        <Link to="/shop">Return to Shop</Link>
+      </main>
     );
   }
 
@@ -159,32 +195,35 @@ function ProductDetails() {
 }
 
 function ProductDetailsContent({ product }) {
+  const colors = colorPalettes[product.collection] || ["Original"];
   const [quantity, setQuantity] = useState(1);
-  const [selectedColor, setSelectedColor] = useState(product.yarnColors[0]);
+  const [selectedColor, setSelectedColor] = useState(colors[0]);
   const [added, setAdded] = useState(false);
   const [isGift, setIsGift] = useState(false);
   const [giftDetails, setGiftDetails] = useState(initialGiftDetails);
 
-  const colors = product.yarnColors;
+  const stock = Number(product.stock || 0);
 
-  const discount = Math.round(
-    ((product.oldPrice - product.price) / product.oldPrice) * 100
-  );
+  const discount =
+    product.oldPrice > product.price && product.oldPrice > 0
+      ? Math.round(
+          ((product.oldPrice - product.price) / product.oldPrice) * 100,
+        )
+      : 0;
 
   const selectedCard = greetingCards.find(
-    (card) => card.name === giftDetails.greetingCard
+    (card) => card.name === giftDetails.greetingCard,
   );
 
   const selectedWrapping = wrappingOptions.find(
-    (option) => option.name === giftDetails.wrapping
+    (option) => option.name === giftDetails.wrapping,
   );
 
   const giftAddonPrice = isGift
     ? (selectedCard?.price || 0) + (selectedWrapping?.price || 0)
     : 0;
 
-  const formatPrice = (price) =>
-    `₹${Number(price).toLocaleString("en-IN")}`;
+  const formatPrice = (price) => `₹${Number(price).toLocaleString("en-IN")}`;
 
   const updateGiftDetails = (e) => {
     const { name, value } = e.target;
@@ -198,13 +237,17 @@ function ProductDetailsContent({ product }) {
   };
 
   const addToBag = () => {
+    if (stock <= 0 || quantity > stock) {
+      return;
+    }
+
     if (isGift && !giftDetails.recipientName.trim()) {
       alert("Please enter the recipient's name.");
       return;
     }
 
     const existingCart = JSON.parse(
-      localStorage.getItem("TheCozyStitchCart") || "[]"
+      localStorage.getItem("TheCozyStitchCart") || "[]",
     );
 
     const newItem = {
@@ -229,8 +272,18 @@ function ProductDetailsContent({ product }) {
         item.giftOccasion === newItem.giftOccasion &&
         item.giftMessage === newItem.giftMessage &&
         item.greetingCard === newItem.greetingCard &&
-        item.wrapping === newItem.wrapping
+        item.wrapping === newItem.wrapping,
     );
+
+    const existingQuantity =
+      existingIndex === -1
+        ? 0
+        : Number(existingCart[existingIndex].quantity || 1);
+
+    if (existingQuantity + quantity > stock) {
+      alert(`Only ${stock} units of this creation are available.`);
+      return;
+    }
 
     let updatedCart;
 
@@ -241,7 +294,7 @@ function ProductDetailsContent({ product }) {
               ...item,
               quantity: Number(item.quantity || 1) + quantity,
             }
-          : item
+          : item,
       );
     } else {
       let cartItemNumber = existingCart.length + 1;
@@ -278,17 +331,28 @@ function ProductDetailsContent({ product }) {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8 }}
         >
-          <AnimatePresence mode="wait">
-            <motion.img
-              key={`${product.id}-${selectedColor}`}
-              src={product.image}
-              alt={`${product.name} - ${selectedColor}`}
-              initial={{ opacity: 0, scale: 1.04 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.45 }}
-            />
-          </AnimatePresence>
+          {product.image ? (
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={`${product.id}-${selectedColor}`}
+                src={product.image}
+                alt={`${product.name} - ${selectedColor}`}
+                initial={{ opacity: 0, scale: 1.04 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.45 }}
+              />
+            </AnimatePresence>
+          ) : (
+            <div
+              className="details-image-placeholder"
+              role="img"
+              aria-label={`${product.name} image unavailable`}
+            >
+              <ShoppingBag size={36} strokeWidth={1} />
+              <span>Image unavailable</span>
+            </div>
+          )}
 
           <span className="details-tag">{product.tag}</span>
           <span className="selected-image-color">{selectedColor}</span>
@@ -304,13 +368,25 @@ function ProductDetailsContent({ product }) {
 
           <h1>{product.name}</h1>
 
-          <p className="details-description">{product.description}</p>
+          <p className="details-description">
+            {product.description || descriptions[product.collection] || ""}
+          </p>
 
           <div className="details-pricing">
             <span>{formatPrice(product.price)}</span>
-            <del>{formatPrice(product.oldPrice)}</del>
-            <small>{discount}% OFF</small>
+            {discount > 0 && (
+              <>
+                <del>{formatPrice(product.oldPrice)}</del>
+                <small>{discount}% OFF</small>
+              </>
+            )}
           </div>
+
+          <p
+            className={`details-stock ${stock > 0 ? "in-stock" : "out-of-stock"}`}
+          >
+            {stock > 0 ? `${stock} available` : "Currently out of stock"}
+          </p>
 
           <div className="details-divider"></div>
 
@@ -329,6 +405,7 @@ function ProductDetailsContent({ product }) {
                       ? "color-option active"
                       : "color-option"
                   }
+                  aria-pressed={selectedColor === color}
                   onClick={() => {
                     setSelectedColor(color);
                     setAdded(false);
@@ -348,6 +425,8 @@ function ProductDetailsContent({ product }) {
             <div className="quantity-control">
               <button
                 type="button"
+                aria-label="Decrease quantity"
+                disabled={quantity <= 1}
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
               >
                 <Minus size={15} />
@@ -357,6 +436,8 @@ function ProductDetailsContent({ product }) {
 
               <button
                 type="button"
+                aria-label="Increase quantity"
+                disabled={quantity >= stock}
                 onClick={() => setQuantity((q) => q + 1)}
               >
                 <Plus size={15} />
@@ -528,9 +609,17 @@ function ProductDetailsContent({ product }) {
 
           {/* ADD TO BAG */}
 
-          <button className="details-add-button" onClick={addToBag}>
+          <button
+            className="details-add-button"
+            onClick={addToBag}
+            disabled={stock <= 0}
+          >
             <ShoppingBag size={18} />
-            {added ? "ADDED TO YOUR BAG ✓" : "ADD TO BAG"}
+            {stock <= 0
+              ? "OUT OF STOCK"
+              : added
+                ? "ADDED TO YOUR BAG ✓"
+                : "ADD TO BAG"}
           </button>
 
           <p className="details-note">

@@ -756,3 +756,415 @@
     width: 100%;
   }
 }
+
+/* ==========================================
+   RETURN WINDOW NOTICE
+========================================== */
+
+.history-return-window {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 15px 0;
+    padding: 12px 15px;
+    background: rgba(157, 199, 165, 0.06);
+    border: 1px solid rgba(157, 199, 165, 0.2);
+    color: #9DC7A5;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.history-return-window svg {
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   PRODUCT RETURN SECTION
+========================================== */
+
+.history-product-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    min-width: 0;
+}
+
+.history-product-return-action {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-left: 84px;
+}
+
+.history-product-return-action > span {
+    color: #B9A6A8;
+    font-size: 10px;
+}
+
+.history-product-return-action button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 13px;
+    background: transparent;
+    border: 1px solid #A66B70;
+    color: #D99AA2;
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.history-product-return-action button:hover {
+    background: #A66B70;
+    color: #FFF9F5;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(166, 107, 112, 0.2);
+}
+
+.history-product-return-action button:active {
+    transform: translateY(0);
+}
+
+/* ==========================================
+   RETURN REQUEST STATUS
+========================================== */
+
+.history-return-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-left: 84px;
+}
+
+.history-return-entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: rgba(16, 13, 15, 0.65);
+    border: 1px solid #38272E;
+}
+
+.history-return-entry > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.history-return-entry > div > span {
+    color: #FFF9F5;
+    font-size: 11px;
+}
+
+.history-return-entry small {
+    color: #B9A6A8;
+    font-size: 10px;
+}
+
+.history-return-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 10px;
+    border: 1px solid;
+    font-size: 9px;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+}
+
+.history-return-status-requested {
+    color: #E4C58C;
+    border-color: #80633C;
+}
+
+.history-return-status-approved {
+    color: #9DC7A5;
+    border-color: #42694B;
+}
+
+.history-return-status-rejected {
+    color: #E59A9A;
+    border-color: #87464C;
+}
+
+.history-return-status-picked-up {
+    color: #A8C5DB;
+    border-color: #48657B;
+}
+
+/* ==========================================
+   RETURN MODAL
+========================================== */
+
+.return-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.return-modal {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 38px;
+    background: #1B1418;
+    border: 1px solid #674B50;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+}
+
+.return-modal-close {
+    position: absolute;
+    top: 17px;
+    right: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    background: transparent;
+    border: 1px solid #49333B;
+    color: #B9A6A8;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.return-modal-close:hover {
+    background: #673F49;
+    border-color: #A66B70;
+    color: #FFF9F5;
+    transform: rotate(90deg);
+}
+
+.return-modal-close:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.return-modal-eyebrow {
+    color: #D99AA2;
+    font-size: 9px;
+    letter-spacing: 3px;
+}
+
+.return-modal h2 {
+    margin: 14px 0 10px;
+    color: #FFF9F5;
+    font-family: "Playfair Display", serif;
+    font-size: 34px;
+    font-weight: 400;
+}
+
+.return-modal h2 i {
+    color: #D99AA2;
+}
+
+.return-modal-description {
+    margin-bottom: 24px;
+    color: #B9A6A8;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.return-modal-product {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 25px;
+    padding: 13px;
+    background: #100D0F;
+    border: 1px solid #38272E;
+}
+
+.return-modal-product img {
+    width: 60px;
+    height: 65px;
+    flex-shrink: 0;
+    object-fit: cover;
+}
+
+.return-modal-product div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.return-modal-product strong {
+    color: #FFF9F5;
+    font-size: 12px;
+}
+
+.return-modal-product span {
+    color: #B9A6A8;
+    font-size: 10px;
+}
+
+.return-modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.return-modal form label {
+    margin-top: 8px;
+    color: #D99AA2;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+}
+
+.return-modal form select {
+    width: 100%;
+    padding: 13px;
+    background: #100D0F;
+    border: 1px solid #49333B;
+    border-radius: 0;
+    outline: none;
+    color: #FFF9F5;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 0.3s ease;
+}
+
+.return-modal form select:focus {
+    border-color: #D99AA2;
+}
+
+.return-modal form select option {
+    background: #1B1418;
+    color: #FFF9F5;
+}
+
+.return-form-error {
+    padding: 10px 12px;
+    background: rgba(229, 154, 154, 0.07);
+    border: 1px solid rgba(229, 154, 154, 0.3);
+    color: #E59A9A;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.return-policy-note {
+    margin: 8px 0;
+    color: #B9A6A8;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.return-submit-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 15px;
+    background: #A66B70;
+    border: 1px solid #A66B70;
+    color: #FFF9F5;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.return-submit-btn:hover:not(:disabled) {
+    background: #B77B83;
+    border-color: #B77B83;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(166, 107, 112, 0.2);
+}
+
+.return-submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* SUCCESS STATE */
+
+.return-success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 240px;
+    text-align: center;
+}
+
+.return-success svg {
+    margin-bottom: 18px;
+    color: #9DC7A5;
+}
+
+.return-success h2 {
+    margin-bottom: 10px;
+}
+
+.return-success p {
+    color: #B9A6A8;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* ==========================================
+   RETURN MOBILE RESPONSIVENESS
+========================================== */
+
+@media (max-width: 600px) {
+    .history-product-return-action {
+        padding-left: 0;
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .history-product-return-action button {
+        width: 100%;
+        padding: 12px;
+    }
+
+    .history-return-list {
+        margin-left: 0;
+    }
+
+    .history-return-entry {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .return-modal-overlay {
+        padding: 12px;
+    }
+
+    .return-modal {
+        padding: 30px 20px;
+    }
+
+    .return-modal h2 {
+        font-size: 29px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .return-modal-overlay *,
+    .return-modal-overlay *::before,
+    .return-modal-overlay *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

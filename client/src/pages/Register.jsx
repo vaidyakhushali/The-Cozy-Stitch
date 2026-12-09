@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-import "../styles/Auth.css";
+import { API_BASE_URL } from "../config/api";
 
 function Register() {
   const navigate = useNavigate();
@@ -28,21 +28,23 @@ function Register() {
     e.preventDefault();
     setError("");
 
+    //*CHECK PASSWORD MATCH
     if (form.password !== form.confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
 
+    //* CHECK PASSWORD LENGTH
     if (form.password.length < 6) {
-      setError("Password must contain at least 6 characters.");
+      setError("Password must be at least 6 characters.");
       return;
     }
 
     try {
       setLoading(true);
 
-      const response = await axios.post(
-        "http://localhost:5000/api/auth/register",
+      await axios.post(
+        `${API_BASE_URL}/auth/register`,
         {
           name: form.name.trim(),
           email: form.email.trim().toLowerCase(),
@@ -50,17 +52,14 @@ function Register() {
         }
       );
 
-      alert(
-        response.data.message ||
-        "Your account has been created successfully!"
-      );
+      alert("Account created successfully! Please sign in.");
 
       navigate("/login", { replace: true });
 
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Registration failed. Please try again."
+        "Registration failed. Please try again." 
       );
     } finally {
       setLoading(false);
@@ -68,113 +67,100 @@ function Register() {
   };
 
   return (
-    <div className="auth-page">
+    <>
+      <span className="auth-eyebrow">
+        JOIN OUR COMMUNITY
+      </span>
 
-      <div className="auth-image">
-        <div className="auth-image-content">
+      <h2>Create account.</h2>
 
-          <span>HANDMADE, FROM THE HEART</span>
+      <p className="auth-description">
+        Become a part of The Cozy Stitch and discover
+        thoughtfully handmade creations.
+      </p>
 
-          <h1>
-            Little things
-            <br />
-            made with love.
-          </h1>
-
-          <p>
-            Join our cozy world of thoughtful handmade creations.
-          </p>
-
+      {error && (
+        <div className="auth-error">
+          {error}
         </div>
-      </div>
+      )}
 
-      <div className="auth-form-side">
+      <form onSubmit={handleSubmit}>
 
-        <Link to="/" className="auth-brand">
-          THE COZY STITCH
+        <label htmlFor="register-name">
+          FULL NAME
+        </label>
+
+        <input
+          id="register-name"
+          type="text"
+          name="name"
+          placeholder="Enter your full name"
+          value={form.name}
+          onChange={handleChange}
+          autoComplete="name"
+          required
+        />
+
+        <label htmlFor="register-email">
+          EMAIL ADDRESS
+        </label>
+
+        <input
+          id="register-email"
+          type="email"
+          name="email"
+          placeholder="you@example.com"
+          value={form.email}
+          onChange={handleChange}
+          autoComplete="email"
+          required
+        />
+
+        <label htmlFor="register-password">
+          PASSWORD
+        </label>
+
+        <input
+          id="register-password"
+          type="password"
+          name="password"
+          placeholder="Create a password"
+          value={form.password}
+          onChange={handleChange}
+          autoComplete="new-password"
+          minLength={6}
+          required
+        />
+
+        <label htmlFor="register-confirm-password">
+          CONFIRM PASSWORD
+        </label>
+
+        <input
+          id="register-confirm-password"
+          type="password"
+          name="confirmPassword"
+          placeholder="Re-enter your password"
+          value={form.confirmPassword}
+          onChange={handleChange}
+          autoComplete="new-password"
+          required
+        />
+
+        <button type="submit" disabled={loading}>
+          {loading ? "CREATING ACCOUNT..." : "CREATE ACCOUNT"}
+        </button>
+
+      </form>
+
+      <p className="auth-switch">
+        Already have an account?{" "}
+        <Link to="/login">
+          Sign in
         </Link>
-
-        <div className="auth-form-container">
-
-          <span className="auth-eyebrow">
-            WELCOME TO OUR WORLD
-          </span>
-
-          <h2>Create an account.</h2>
-
-          <p className="auth-description">
-            Become part of our little handmade community.
-          </p>
-
-          {error && (
-            <div className="auth-error">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit}>
-
-            <label>FULL NAME</label>
-
-            <input
-              type="text"
-              name="name"
-              placeholder="Your name"
-              value={form.name}
-              onChange={handleChange}
-              required
-            />
-
-            <label>EMAIL ADDRESS</label>
-
-            <input
-              type="email"
-              name="email"
-              placeholder="you@example.com"
-              value={form.email}
-              onChange={handleChange}
-              required
-            />
-
-            <label>PASSWORD</label>
-
-            <input
-              type="password"
-              name="password"
-              placeholder="At least 6 characters"
-              value={form.password}
-              onChange={handleChange}
-              minLength="6"
-              required
-            />
-
-            <label>CONFIRM PASSWORD</label>
-
-            <input
-              type="password"
-              name="confirmPassword"
-              placeholder="Enter password again"
-              value={form.confirmPassword}
-              onChange={handleChange}
-              required
-            />
-
-            <button type="submit" disabled={loading}>
-              {loading ? "CREATING ACCOUNT..." : "CREATE ACCOUNT"}
-            </button>
-
-          </form>
-
-          <p className="auth-switch">
-            Already have an account?{" "}
-            <Link to="/login">
-              Sign in
-            </Link>
-          </p>
-
-        </div>
-      </div>
-    </div>
+      </p>
+    </>
   );
 }
 

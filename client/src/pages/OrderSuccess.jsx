@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -17,9 +16,8 @@ import {
   MessageCircle,
 } from "lucide-react";
 
+import { API_BASE_URL } from "../config/api";
 import "../styles/OrderSuccess.css";
-
-const API_URL = "http://localhost:5000/api";
 
 function OrderSuccess() {
   const [searchParams] = useSearchParams();
@@ -43,9 +41,7 @@ function OrderSuccess() {
           localStorage.getItem("TheCozyStitchToken");
 
         if (!token) {
-          throw new Error(
-            "Please log in to view your order."
-          );
+          throw new Error("Please log in to view your order.");
         }
 
         let verifiedOrderId = null;
@@ -53,9 +49,9 @@ function OrderSuccess() {
         let paymentStatus = "paid";
         let verifiedOrderNumber = "";
 
-        // ==========================================
-        // COD ORDER FLOW
-        // ==========================================
+        //*==========================================
+        //*COD ORDER FLOW
+        //*==========================================
 
         if (method === "cod" && orderId) {
           paymentMethod = "cod";
@@ -64,13 +60,12 @@ function OrderSuccess() {
           paymentStatus = "unpaid";
         }
 
-        // ==========================================
-        // STRIPE PAYMENT FLOW
-        // ==========================================
-
+        //*==========================================
+        //*STRIPE PAYMENT FLOW
+        //*==========================================
         else if (sessionId) {
           const verifyResponse = await fetch(
-            `${API_URL}/payments/verify-session`,
+            `${API_BASE_URL}/payments/verify-session`,
             {
               method: "POST",
               headers: {
@@ -80,22 +75,18 @@ function OrderSuccess() {
               body: JSON.stringify({
                 sessionId,
               }),
-            }
+            },
           );
 
           const verifyData = await verifyResponse.json();
 
           if (!verifyResponse.ok) {
-            throw new Error(
-              verifyData.message ||
-                "Unable to verify payment."
-            );
+            throw new Error(verifyData.message || "Unable to verify payment.");
           }
 
           if (!verifyData.verified) {
             throw new Error(
-              verifyData.message ||
-                "Your payment has not been confirmed yet."
+              verifyData.message || "Your payment has not been confirmed yet.",
             );
           }
 
@@ -105,31 +96,28 @@ function OrderSuccess() {
           paymentStatus = "paid";
         } else {
           throw new Error(
-            "Order information was not found. Please check My Orders."
+            "Order information was not found. Please check My Orders.",
           );
         }
 
-        // ==========================================
-        // FETCH ORDER FROM MYSQL
-        // ==========================================
+        //*==========================================
+        //*FETCH ORDER FROM MYSQL
+        //*==========================================
 
         const orderResponse = await fetch(
-          `${API_URL}/orders/${verifiedOrderId}`,
+          `${API_BASE_URL}/orders/${verifiedOrderId}`,
           {
             method: "GET",
             headers: {
               Authorization: `Bearer ${token}`,
             },
-          }
+          },
         );
 
         const orderData = await orderResponse.json();
 
         if (!orderResponse.ok) {
-          throw new Error(
-            orderData.message ||
-              "Unable to load order details."
-          );
+          throw new Error(orderData.message || "Unable to load order details.");
         }
 
         const databaseOrder =
@@ -143,26 +131,18 @@ function OrderSuccess() {
           databaseOrder.payment_method &&
           databaseOrder.payment_method !== "cod"
         ) {
-          throw new Error(
-            "This order is not a Cash on Delivery order."
-          );
+          throw new Error("This order is not a Cash on Delivery order.");
         }
 
         const databaseItems =
-          databaseOrder.items ||
-          orderData.items ||
-          orderData.data?.items ||
-          [];
+          databaseOrder.items || orderData.items || orderData.data?.items || [];
 
-        // ==========================================
-        // CUSTOMER DETAILS
-        // ==========================================
+        //*==========================================
+        //*CUSTOMER DETAILS
+        //*==========================================
 
         const customer = {
-          fullName:
-            databaseOrder.full_name ||
-            databaseOrder.fullName ||
-            "",
+          fullName: databaseOrder.full_name || databaseOrder.fullName || "",
           email: databaseOrder.email || "",
           phone: databaseOrder.phone || "",
           address: databaseOrder.address || "",
@@ -170,15 +150,13 @@ function OrderSuccess() {
           state: databaseOrder.state || "",
           pincode: databaseOrder.pincode || "",
           deliveryDate:
-            databaseOrder.delivery_date ||
-            databaseOrder.deliveryDate ||
-            "",
+            databaseOrder.delivery_date || databaseOrder.deliveryDate || "",
           message: databaseOrder.message || "",
         };
 
-        // ==========================================
-        // ORDER ITEMS
-        // ==========================================
+        //*==========================================
+        //*ORDER ITEMS
+        //*==========================================
 
         const items = databaseItems.map((item, index) => ({
           id: item.id || item.product_id || index,
@@ -190,41 +168,26 @@ function OrderSuccess() {
           quantity: Number(item.quantity || 1),
 
           giftAddonPrice: Number(
-            item.gift_addon_price ??
-              item.giftAddonPrice ??
-              0
+            item.gift_addon_price ?? item.giftAddonPrice ?? 0,
           ),
 
-          recipientName:
-            item.recipient_name ||
-            item.recipientName ||
-            "",
+          recipientName: item.recipient_name || item.recipientName || "",
 
-          giftOccasion:
-            item.gift_occasion ||
-            item.giftOccasion ||
-            "",
+          giftOccasion: item.gift_occasion || item.giftOccasion || "",
 
-          giftMessage:
-            item.gift_message ||
-            item.giftMessage ||
-            "",
+          giftMessage: item.gift_message || item.giftMessage || "",
 
-          greetingCard:
-            item.greeting_card ||
-            item.greetingCard ||
-            "",
+          greetingCard: item.greeting_card || item.greetingCard || "",
 
           wrapping: item.wrapping || "",
         }));
 
-        // ==========================================
-        // FINAL ORDER OBJECT
-        // ==========================================
+        //*==========================================
+        //*FINAL ORDER OBJECT
+        //*==========================================
 
         const finalPaymentStatus =
-          databaseOrder.payment_status ||
-          paymentStatus;
+          databaseOrder.payment_status || paymentStatus;
 
         const verifiedOrder = {
           id: databaseOrder.id,
@@ -242,29 +205,25 @@ function OrderSuccess() {
 
           status: databaseOrder.status || "Processing",
 
-          paymentMethod:
-            databaseOrder.payment_method ||
-            paymentMethod,
+          paymentMethod: databaseOrder.payment_method || paymentMethod,
 
           paymentStatus: finalPaymentStatus,
         };
 
         if (!isMounted) return;
 
-        // ==========================================
-        // SAVE ORDER AND CLEAR CART
-        // ==========================================
+        //*==========================================
+        //*SAVE ORDER AND CLEAR CART
+        //*==========================================
 
         localStorage.setItem(
           "TheCozyStitchCheckout",
-          JSON.stringify(verifiedOrder)
+          JSON.stringify(verifiedOrder),
         );
 
         localStorage.removeItem("TheCozyStitchCart");
 
-        window.dispatchEvent(
-          new Event("TheCozyStitchCartUpdated")
-        );
+        window.dispatchEvent(new Event("TheCozyStitchCartUpdated"));
 
         setOrder(verifiedOrder);
       } catch (err) {
@@ -272,8 +231,7 @@ function OrderSuccess() {
 
         if (isMounted) {
           setError(
-            err.message ||
-              "Something went wrong while loading your order."
+            err.message || "Something went wrong while loading your order.",
           );
         }
       } finally {
@@ -296,9 +254,7 @@ function OrderSuccess() {
   const formatDate = (date) => {
     if (!date) return "To be confirmed";
 
-    const parsedDate = new Date(
-      `${String(date).slice(0, 10)}T00:00:00`
-    );
+    const parsedDate = new Date(`${String(date).slice(0, 10)}T00:00:00`);
 
     if (Number.isNaN(parsedDate.getTime())) {
       return date;
@@ -315,17 +271,16 @@ function OrderSuccess() {
     const quantity = Number(item.quantity || 1);
 
     const unitPrice =
-      Number(item.price || 0) +
-      Number(item.giftAddonPrice || 0);
+      Number(item.price || 0) + Number(item.giftAddonPrice || 0);
 
     return unitPrice * quantity;
   };
 
   const isCOD = order?.paymentMethod === "cod";
 
-  // ==========================================
-  // LOADING SCREEN
-  // ==========================================
+  //*==========================================
+  //*LOADING SCREEN
+  //*==========================================
 
   if (loading) {
     return (
@@ -348,17 +303,15 @@ function OrderSuccess() {
 
           <h2>Confirming your order</h2>
 
-          <p>
-            Please wait while we retrieve your order details.
-          </p>
+          <p>Please wait while we retrieve your order details.</p>
         </motion.div>
       </main>
     );
   }
 
-  // ==========================================
-  // ERROR SCREEN
-  // ==========================================
+  //*==========================================
+  //*ERROR SCREEN
+  //*==========================================
 
   if (error || !order) {
     return (
@@ -368,10 +321,7 @@ function OrderSuccess() {
 
           <h2>Unable to load your order</h2>
 
-          <p>
-            {error ||
-              "We couldn't retrieve your order details."}
-          </p>
+          <p>{error || "We couldn't retrieve your order details."}</p>
 
           <Link to="/orders" className="success-orders-btn">
             VIEW MY ORDERS
@@ -412,13 +362,15 @@ function OrderSuccess() {
           }}
         >
           <motion.div
+            initial={{ scale: 0.85, opacity: 0.8 }}
             animate={{
-              scale: [1, 1.08, 1],
-              opacity: [1, 0.8, 1],
+              scale: [0.85, 1.08, 1],
+              opacity: [0.8, 1, 1],
             }}
             transition={{
-              duration: 2,
-              repeat: Infinity,
+              duration: 0.75,
+              delay: 0.25,
+              ease: [0.22, 1, 0.36, 1],
             }}
           >
             <Check size={34} />
@@ -433,8 +385,7 @@ function OrderSuccess() {
           transition={{ delay: 0.5 }}
         >
           <span className="success-eyebrow">
-            <Sparkles size={13} />
-            A LITTLE SOMETHING MADE WITH LOVE
+            <Sparkles size={13} />A LITTLE SOMETHING MADE WITH LOVE
           </span>
 
           <h1>
@@ -497,9 +448,7 @@ function OrderSuccess() {
             <CalendarDays size={17} />
             <section>
               <span>PREFERRED DELIVERY DATE</span>
-              <strong>
-                {formatDate(customer.deliveryDate)}
-              </strong>
+              <strong>{formatDate(customer.deliveryDate)}</strong>
             </section>
           </div>
 
@@ -507,9 +456,7 @@ function OrderSuccess() {
             <Mail size={17} />
             <section>
               <span>EMAIL ADDRESS</span>
-              <strong>
-                {customer.email || "Not provided"}
-              </strong>
+              <strong>{customer.email || "Not provided"}</strong>
             </section>
           </div>
 
@@ -517,9 +464,7 @@ function OrderSuccess() {
             <Phone size={17} />
             <section>
               <span>PHONE NUMBER</span>
-              <strong>
-                {customer.phone || "Not provided"}
-              </strong>
+              <strong>{customer.phone || "Not provided"}</strong>
             </section>
           </div>
 
@@ -551,16 +496,14 @@ function OrderSuccess() {
                 <strong>{item.name}</strong>
 
                 <span>
-                  Colour: {item.color || "Original"} · Qty{" "}
-                  {item.quantity || 1}
+                  Colour: {item.color || "Original"} · Qty {item.quantity || 1}
                 </span>
 
                 {Number(item.giftAddonPrice || 0) > 0 && (
                   <span className="success-gift-price">
                     Includes gift extras:{" "}
                     {formatPrice(
-                      Number(item.giftAddonPrice) *
-                        Number(item.quantity || 1)
+                      Number(item.giftAddonPrice) * Number(item.quantity || 1),
                     )}
                   </span>
                 )}
@@ -572,14 +515,10 @@ function OrderSuccess() {
                       PERSONALIZED GIFT
                     </p>
 
-                    <span>
-                      For: {item.recipientName}
-                    </span>
+                    <span>For: {item.recipientName}</span>
 
                     {item.giftOccasion && (
-                      <span>
-                        Occasion: {item.giftOccasion}
-                      </span>
+                      <span>Occasion: {item.giftOccasion}</span>
                     )}
 
                     {item.giftMessage && (
@@ -590,16 +529,10 @@ function OrderSuccess() {
                     )}
 
                     {item.greetingCard && (
-                      <span>
-                        Card: {item.greetingCard}
-                      </span>
+                      <span>Card: {item.greetingCard}</span>
                     )}
 
-                    {item.wrapping && (
-                      <span>
-                        Wrapping: {item.wrapping}
-                      </span>
-                    )}
+                    {item.wrapping && <span>Wrapping: {item.wrapping}</span>}
                   </div>
                 )}
               </div>
@@ -659,9 +592,7 @@ function OrderSuccess() {
           </Link>
         </div>
 
-        <p className="success-footer">
-          HANDMADE WITH LOVE, STITCH BY STITCH
-        </p>
+        <p className="success-footer">HANDMADE WITH LOVE, STITCH BY STITCH</p>
       </motion.div>
     </main>
   );

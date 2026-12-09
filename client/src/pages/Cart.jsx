@@ -11,6 +11,7 @@ import {
   Gift,
   MessageCircle,
 } from "lucide-react";
+
 import "../styles/Cart.css";
 
 function Cart() {
@@ -22,44 +23,34 @@ function Cart() {
 
   const saveCart = (updatedCart) => {
     setCart(updatedCart);
-
     localStorage.setItem("TheCozyStitchCart", JSON.stringify(updatedCart));
-
     window.dispatchEvent(new Event("TheCozyStitchCartUpdated"));
   };
 
+  const getQuantity = (item) => Number(item.quantity || 1);
+
   const increaseQuantity = (cartItemId, id, color) => {
-    const updatedCart = cart.map((item) =>
-      (
-        cartItemId
-          ? item.cartItemId === cartItemId
-          : item.id === id && item.color === color
-      )
-        ? {
-            ...item,
-            quantity: Number(item.quantity || 1) + 1,
-          }
-        : item,
-    );
+    const updatedCart = cart.map((item) => {
+      const matches = cartItemId
+        ? item.cartItemId === cartItemId
+        : item.id === id && item.color === color;
+
+      return matches ? { ...item, quantity: getQuantity(item) + 1 } : item;
+    });
 
     saveCart(updatedCart);
   };
 
   const decreaseQuantity = (cartItemId, id, color) => {
     const updatedCart = cart
-      .map((item) =>
-        (
-          cartItemId
-            ? item.cartItemId === cartItemId
-            : item.id === id && item.color === color
-        )
-          ? {
-              ...item,
-              quantity: Number(item.quantity || 1) - 1,
-            }
-          : item,
-      )
-      .filter((item) => item.quantity > 0);
+      .map((item) => {
+        const matches = cartItemId
+          ? item.cartItemId === cartItemId
+          : item.id === id && item.color === color;
+
+        return matches ? { ...item, quantity: getQuantity(item) - 1 } : item;
+      })
+      .filter((item) => getQuantity(item) > 0);
 
     saveCart(updatedCart);
   };
@@ -74,24 +65,27 @@ function Cart() {
     saveCart(updatedCart);
   };
 
+  //*PRODUCT AND GIFT PRICES
+
   const getUnitPrice = (item) =>
     Number(item.price || 0) + Number(item.giftAddonPrice || 0);
 
+  const getOriginalPrice = (item) =>
+    Number(item.oldPrice || item.price || 0) + Number(item.giftAddonPrice || 0);
+
+  const itemCount = cart.reduce((count, item) => count + getQuantity(item), 0);
+
   const subtotal = cart.reduce(
-    (total, item) => total + getUnitPrice(item) * Number(item.quantity || 1),
+    (total, item) => total + getUnitPrice(item) * getQuantity(item),
     0,
   );
 
   const originalTotal = cart.reduce(
-    (total, item) =>
-      total +
-      (Number(item.oldPrice || item.price || 0) +
-        Number(item.giftAddonPrice || 0)) *
-        Number(item.quantity || 1),
+    (total, item) => total + getOriginalPrice(item) * getQuantity(item),
     0,
   );
 
-  const savings = originalTotal - subtotal;
+  const savings = Math.max(0, originalTotal - subtotal);
   const shipping = subtotal > 0 ? 0 : 0;
   const total = subtotal + shipping;
 
@@ -99,25 +93,17 @@ function Cart() {
 
   return (
     <main className="cart-page">
-      <div className="cart-top">
-        <Link to="/" className="cart-back">
-          <ArrowLeft size={16} />
-          Continue Shopping
-        </Link>
-
-        <span className="cart-secure">
-          <ShoppingBag size={15} />
-          YOUR BAG
-        </span>
-      </div>
+      {/* PAGE HEADING */}
 
       <section className="cart-heading">
         <motion.p
+          className="cart-heading-eyebrow"
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
         >
           A LITTLE SOMETHING BEAUTIFUL
         </motion.p>
+
 
         <motion.h1
           initial={{ opacity: 0, y: 20 }}
@@ -127,11 +113,18 @@ function Cart() {
           Your Shopping Bag<span>.</span>
         </motion.h1>
 
-        <p>
-          {cart.reduce((count, item) => count + Number(item.quantity || 1), 0)}{" "}
-          items in your bag
-        </p>
+        <motion.p
+          className="cart-count"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2 }}
+        >
+          {itemCount} items in your bag
+        </motion.p>
+
       </section>
+
+      {/* EMPTY CART */}
 
       {cart.length === 0 ? (
         <motion.div
@@ -147,13 +140,19 @@ function Cart() {
             Discover little handmade treasures, thoughtfully crafted to bring a
             little more joy to everyday moments.
           </p>
+
           <Link to="/" className="cart-shop-btn">
-            Explore Collection <ArrowRight size={17} />
+            Explore Collection
+            <ArrowRight size={17} />
           </Link>
         </motion.div>
       ) : (
+        /* CART CONTENT */
+
         <div className="cart-layout">
-          <div className="cart-items">
+          {/* LEFT: PRODUCTS */}
+
+          <section className="cart-items">
             <div className="cart-list-heading">
               <span>PRODUCT DETAILS</span>
               <span>SUBTOTAL</span>
@@ -161,11 +160,10 @@ function Cart() {
 
             <AnimatePresence>
               {cart.map((item, index) => {
+                const quantity = getQuantity(item);
                 const unitPrice = getUnitPrice(item);
+                const originalUnitPrice = getOriginalPrice(item);
 
-                const originalUnitPrice =
-                  Number(item.oldPrice || item.price || 0) +
-                  Number(item.giftAddonPrice || 0);
                 const itemKey =
                   item.cartItemId || `${item.id}-${item.color}-${index}`;
 
@@ -183,11 +181,15 @@ function Cart() {
                       <img src={item.image} alt={item.name} />
 
                       <div className="cart-product-info">
-                        <span className="cart-category">{item.category}</span>
+                        <span className="cart-category">
+                          {item.category || "HANDMADE COLLECTION"}
+                        </span>
 
                         <h3>{item.name}</h3>
 
-                        <p>Colour: {item.color || "Original"}</p>
+                        <p className="cart-colour">
+                          Colour: {item.color || "Original"}
+                        </p>
 
                         <div className="cart-item-prices">
                           <strong>{formatPrice(unitPrice)}</strong>
@@ -204,6 +206,8 @@ function Cart() {
                           </p>
                         )}
 
+                        {/* PERSONALISED GIFT DETAILS */}
+
                         {item.recipientName && (
                           <div className="cart-gift-details">
                             <h4>
@@ -212,11 +216,13 @@ function Cart() {
                             </h4>
 
                             <p>
-                              <strong>For:</strong> {item.recipientName}
+                              <strong>For:</strong>
+                              {item.recipientName}
                             </p>
 
                             <p>
-                              <strong>Occasion:</strong> {item.giftOccasion}
+                              <strong>Occasion:</strong>
+                              {item.giftOccasion}
                             </p>
 
                             {item.giftMessage && (
@@ -227,17 +233,21 @@ function Cart() {
 
                             {item.greetingCard && (
                               <p>
-                                <strong>Card:</strong> {item.greetingCard}
+                                <strong>Card:</strong>
+                                {item.greetingCard}
                               </p>
                             )}
 
                             {item.wrapping && (
                               <p>
-                                <strong>Wrapping:</strong> {item.wrapping}
+                                <strong>Wrapping:</strong>
+                                {item.wrapping}
                               </p>
                             )}
                           </div>
                         )}
+
+                        {/* QUANTITY */}
 
                         <div className="cart-quantity">
                           <button
@@ -253,7 +263,17 @@ function Cart() {
                             <Minus size={13} />
                           </button>
 
-                          <span>{item.quantity}</span>
+                          <AnimatePresence mode="wait" initial={false}>
+                            <motion.span
+                              key={quantity}
+                              initial={{ opacity: 0, y: 5 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: -5 }}
+                              transition={{ duration: 0.18 }}
+                            >
+                              {quantity}
+                            </motion.span>
+                          </AnimatePresence>
 
                           <button
                             onClick={() =>
@@ -269,6 +289,8 @@ function Cart() {
                           </button>
                         </div>
 
+                        {/* REMOVE */}
+
                         <button
                           className="cart-remove"
                           onClick={() =>
@@ -282,7 +304,7 @@ function Cart() {
                     </div>
 
                     <div className="cart-item-subtotal">
-                      {formatPrice(unitPrice * Number(item.quantity || 1))}
+                      {formatPrice(unitPrice * quantity)}
                     </div>
                   </motion.div>
                 );
@@ -290,10 +312,12 @@ function Cart() {
             </AnimatePresence>
 
             <Link to="/" className="cart-continue">
-              <ArrowLeft size={15} />
+              <ArrowLeft size={16} />
               Continue Shopping
             </Link>
-          </div>
+          </section>
+
+          {/* RIGHT: ORDER SUMMARY */}
 
           <motion.aside
             className="cart-summary"
@@ -326,7 +350,17 @@ function Cart() {
 
             <div className="summary-total">
               <span>Total</span>
-              <strong>{formatPrice(total)}</strong>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.strong
+                  key={total}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  {formatPrice(total)}
+                </motion.strong>
+              </AnimatePresence>
             </div>
 
             <p className="tax-note">Inclusive of applicable taxes</p>
@@ -335,8 +369,8 @@ function Cart() {
               className="checkout-btn"
               onClick={() => navigate("/checkout")}
             >
-              Proceed to Checkout
-              <ArrowRight size={17} />
+              <span>Proceed to Checkout</span>
+              <ArrowRight size={18} />
             </button>
 
             <div className="cart-note">

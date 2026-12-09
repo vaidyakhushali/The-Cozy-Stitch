@@ -1,0 +1,6 @@
+/* Hide the complete global footer on phone-sized screens only. */
+@media (max-width: 600px) {
+  .footer-section {
+    display: none !important;
+  }
+}

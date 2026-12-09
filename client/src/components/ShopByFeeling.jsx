@@ -85,6 +85,7 @@ function ShopByFeeling() {
                         }`}
                         onMouseEnter={() => setActive(index)}
                         onFocus={() => setActive(index)}
+                        onClick={() => setActive(index)}
                         animate={{
                             flex: active === index ? 2.2 : 1,
                         }}
@@ -96,6 +97,8 @@ function ShopByFeeling() {
                         <motion.img
                             src={creation.image}
                             alt={`Handmade crochet ${creation.name}`}
+                            loading="lazy"
+                            decoding="async"
                             animate={{
                                 scale: active === index ? 1.08 : 1,
                             }}

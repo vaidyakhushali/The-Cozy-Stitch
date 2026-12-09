@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
+import { API_BASE_URL } from "../config/api";
 import "../styles/Profile.css";
 
 function Profile() {
@@ -43,14 +44,61 @@ function Profile() {
 
   const [saved, setSaved] = useState(false);
 
-  const orders = JSON.parse(localStorage.getItem("TheCozyStitchOrders") || "[]");
+  //*ORDER STATES
+  const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
+  const [ordersError, setOrdersError] = useState("");
+
+  //*FETCH CUSTOMER ORDERS FROM DATABASE
+  useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+          throw new Error("Please login to view your orders.");
+        }
+
+        const response = await fetch(`${API_BASE_URL}/orders`, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Unable to load your orders.");
+        }
+
+        const customerOrders = Array.isArray(data) ? data : [];
+
+        setOrders(customerOrders);
+        setOrdersError("");
+      } catch (error) {
+        console.error("Profile orders error:", error);
+        setOrdersError(error.message || "Unable to load orders.");
+      } finally {
+        setOrdersLoading(false);
+      }
+    };
+
+    fetchOrders();
+  }, []);
 
   const totalSpent = orders.reduce(
     (total, order) => total + Number(order.total || 0),
     0,
   );
 
-  const lastOrder = orders.length > 0 ? orders[0] : null;
+  const lastOrder =
+    orders.length > 0
+      ? [...orders].sort(
+          (a, b) => new Date(b.created_at) - new Date(a.created_at),
+        )[0]
+      : null;
 
   const formatPrice = (price) =>
     `₹${Number(price || 0).toLocaleString("en-IN")}`;
@@ -130,7 +178,7 @@ function Profile() {
         <div className="overview-card">
           <Package size={22} />
           <div>
-            <strong>{orders.length}</strong>
+            <strong>{ordersLoading ? "..." : orders.length}</strong>
             <span>TOTAL ORDERS</span>
           </div>
         </div>
@@ -138,7 +186,7 @@ function Profile() {
         <div className="overview-card">
           <IndianRupee size={22} />
           <div>
-            <strong>{formatPrice(totalSpent)}</strong>
+            <strong>{ordersLoading ? "..." : formatPrice(totalSpent)}</strong>
             <span>TOTAL ORDER VALUE</span>
           </div>
         </div>
@@ -147,14 +195,18 @@ function Profile() {
           <ShoppingBag size={22} />
           <div>
             <strong>
-              {lastOrder?.orderNumber
-                ? `#${lastOrder.orderNumber}`
-                : "No orders yet"}
+              {ordersLoading
+                ? "Loading..."
+                : lastOrder?.order_number
+                  ? `#${lastOrder.order_number}`
+                  : "No orders yet"}
             </strong>
             <span>LAST ORDER</span>
           </div>
         </div>
       </motion.div>
+
+      {ordersError && <p className="profile-saved-message">{ordersError}</p>}
 
       <div className="profile-layout">
         {/* PROFILE SIDEBAR */}
@@ -196,7 +248,7 @@ function Profile() {
             <Package size={20} />
 
             <div>
-              <strong>{orders.length}</strong>
+              <strong>{ordersLoading ? "..." : orders.length}</strong>
               <span>YOUR ORDERS</span>
             </div>
           </div>
@@ -357,7 +409,7 @@ function Profile() {
             <h2>Your little piece of handmade happiness is on its way.</h2>
 
             <p>
-              Order #{lastOrder.orderNumber} ·{" "}
+              Order #{lastOrder.order_number} ·{" "}
               {lastOrder.status || "Pending Payment"}
             </p>
           </div>

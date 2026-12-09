@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap');
 
 * {
@@ -7,9 +6,92 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
+/* ==========================================
+   THEME COLORS
+========================================== */
+
+:root,
+[data-theme="dark"] {
+  --hero-bg: #100D0F;
+  --hero-text: #FFF9F5;
+  --hero-heading: #FFF9F5;
+  --hero-accent: #D99AA2;
+  --hero-accent-hover: #A66B70;
+  --hero-accent-dark: #673F49;
+  --hero-muted: #E3C9C7;
+  --hero-caption: #E7D9D6;
+  --hero-nav: #F4E9E6;
+  --hero-logo-sub: #D8C4C4;
+  --hero-footer: #E5D4D1;
+  --hero-side: #F5E9E6;
+  --hero-button-bg: #FFF9F5;
+  --hero-button-text: #493139;
+  --hero-border: rgba(255, 249, 245, 0.65);
+  --hero-scroll-border: rgba(255, 249, 245, 0.6);
+  --hero-grain: rgba(255, 249, 245, 0.12);
+
+  --hero-image-overlay:
+    linear-gradient(90deg,
+      rgba(16, 13, 15, 0.65) 0%,
+      rgba(16, 13, 15, 0.40) 45%,
+      rgba(16, 13, 15, 0.10) 100%),
+    linear-gradient(0deg,
+      rgba(16, 13, 15, 0.45),
+      transparent 50%);
+
+  --hero-overlay:
+    radial-gradient(circle at 72% 45%,
+      transparent 0%,
+      rgba(16, 13, 15, 0.15) 45%,
+      rgba(16, 13, 15, 0.55) 100%);
+
+  --hero-petal-start: #f4c6ce;
+  --hero-petal-end: #b96d7b;
+  --hero-scroll-indicator: rgba(255, 249, 245, 0.75);
 }
+
+[data-theme="light"] {
+  --hero-bg: #F6F4EC;
+  --hero-text: #20291F;
+  --hero-heading: #20291F;
+  --hero-accent: #65765D;
+  --hero-accent-hover: #52634B;
+  --hero-accent-dark: #44543F;
+  --hero-muted: #E5EBDD;
+  --hero-caption: #F3F1E8;
+  --hero-nav: #263023;
+  --hero-logo-sub: #52634B;
+  --hero-footer: #344130;
+  --hero-side: #263023;
+  --hero-button-bg: #65765D;
+  --hero-button-text: #FFFFFF;
+  --hero-border: rgba(38, 48, 35, 0.65);
+  --hero-scroll-border: rgba(38, 48, 35, 0.55);
+  --hero-grain: rgba(255, 255, 255, 0.16);
+
+  --hero-image-overlay:
+    linear-gradient(90deg,
+      rgba(246, 244, 236, 0.88) 0%,
+      rgba(246, 244, 236, 0.72) 42%,
+      rgba(246, 244, 236, 0.24) 100%),
+    linear-gradient(0deg,
+      rgba(246, 244, 236, 0.55),
+      transparent 65%);
+
+  --hero-overlay:
+    radial-gradient(circle at 72% 45%,
+      transparent 0%,
+      rgba(246, 244, 236, 0.08) 45%,
+      rgba(246, 244, 236, 0.30) 100%);
+
+  --hero-petal-start: #DCE3D3;
+  --hero-petal-end: #87977D;
+  --hero-scroll-indicator: rgba(38, 48, 35, 0.75);
+}
+
+/* ==========================================
+   MAIN HERO
+========================================== */
 
 .hero-page {
   height: 100vh;
@@ -17,63 +99,62 @@ html {
   width: 100%;
   position: relative;
   overflow: hidden;
-  background: #100D0F;
-  color: #FFF9F5;
+  background: var(--hero-bg);
+  color: var(--hero-text);
   font-family: 'DM Sans', sans-serif;
+  transition: background 0.4s ease, color 0.4s ease;
 }
 
 /* BACKGROUND IMAGE */
 
 .hero-background {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-
-    background-image:
-        linear-gradient(
-            90deg,
-            rgba(16, 13, 15, 0.65) 0%,
-            rgba(16, 13, 15, 0.40) 45%,
-            rgba(16, 13, 15, 0.10) 100%
-        ),
-        linear-gradient(
-            0deg,
-            rgba(16, 13, 15, 0.45),
-            transparent 50%
-        ),
-        url("/images/cozy-stitch-hero.png");
-
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--hero-bg);
 }
 
-/* DARK OVERLAY */
+.hero-background-image {
+  position: absolute;
+  inset: -3%;
+  background-image:
+    var(--hero-image-overlay),
+    url("/images/cozy-stitch-hero.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  will-change: transform;
+  transition: background-image 0.4s ease;
+}
+
+/* OVERLAY */
 
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(
-      circle at 72% 45%,
-      transparent 0%,
-      rgba(16, 13, 15, 0.15) 45%,
-      rgba(16, 13, 15, 0.55) 100%
-    );
+  z-index: 1;
+  background: var(--hero-overlay);
   pointer-events: none;
+  transition: background 0.4s ease;
 }
 
-/* SUBTLE GRAIN */
+/* GRAIN */
 
 .hero-grain {
   position: absolute;
   inset: 0;
+  z-index: 2;
   opacity: 0.12;
   pointer-events: none;
-  background-image: url("blob:https://chatgpt.com/8851aefd-abeb-4c99-907a-4c985de0889b");
+  background-image: repeating-linear-gradient(45deg,
+      var(--hero-grain) 0 1px,
+      transparent 1px 3px);
 }
 
-/* HEADER */
+/* ==========================================
+   HEADER
+========================================== */
 
 .hero-header {
   position: absolute;
@@ -90,12 +171,13 @@ html {
 .brand-logo {
   display: flex;
   flex-direction: column;
-  color: #FFF9F5;
+  color: var(--hero-heading);
   text-decoration: none;
   font-family: 'Playfair Display', serif;
   font-size: 30px;
   letter-spacing: 2px;
   line-height: 1;
+  transition: color 0.4s ease;
 }
 
 .brand-logo span {
@@ -103,7 +185,12 @@ html {
   font-size: 9px;
   letter-spacing: 3px;
   margin-top: 11px;
-  color: #D8C4C4;
+  color: var(--hero-logo-sub);
+  transition: color 0.4s ease;
+}
+
+.brand-logo:hover {
+  color: var(--hero-accent);
 }
 
 .hero-nav {
@@ -113,7 +200,7 @@ html {
 }
 
 .hero-nav a {
-  color: #F4E9E6;
+  color: var(--hero-nav);
   text-decoration: none;
   font-size: 11px;
   letter-spacing: 1.5px;
@@ -121,7 +208,7 @@ html {
 }
 
 .hero-nav a:hover {
-  color: #D99AA2;
+  color: var(--hero-accent);
 }
 
 .hero-actions {
@@ -135,8 +222,8 @@ html {
   align-items: center;
   gap: 15px;
   padding: 15px 22px;
-  background: #FFF9F5;
-  color: #493139;
+  background: var(--hero-button-bg);
+  color: var(--hero-button-text);
   text-decoration: none;
   font-size: 10px;
   letter-spacing: 1.5px;
@@ -144,13 +231,13 @@ html {
 }
 
 .hero-shop-link:hover {
-  background: #A66B70;
-  color: #FFF9F5;
+  background: var(--hero-accent-hover);
+  color: #FFFFFF;
   transform: translateY(-3px);
 }
 
 .hero-account-link {
-  color: #F4E9E6;
+  color: var(--hero-nav);
   text-decoration: none;
   font-size: 10px;
   letter-spacing: 1.5px;
@@ -158,69 +245,74 @@ html {
 }
 
 .hero-account-link:hover {
-  color: #D99AA2;
+  color: var(--hero-accent);
 }
 
-/* HERO CONTENT */
+/* ==========================================
+   HERO CONTENT
+========================================== */
 
 .hero-content {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    text-align: left;
-    padding: 140px 8% 110px;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 140px 8% 110px;
+  will-change: transform, opacity;
 }
 
 .hero-copy {
-    width: 100%;
-    max-width: 850px;
-    margin: 0;
+  width: 100%;
+  max-width: 850px;
+  margin: 0;
 }
 
 .hero-copy h1 {
-    font-family: 'Playfair Display', serif;
-    font-weight: 400;
-    font-size: clamp(48px, 5.4vw, 84px);
-    line-height: 1.12;
-    letter-spacing: -2.5px;
-    color: #FFF9F5;
-    animation: headlineGlow 5s ease-in-out infinite alternate;
+  font-family: 'Playfair Display', serif;
+  font-weight: 400;
+  font-size: clamp(48px, 5.4vw, 84px);
+  line-height: 1.12;
+  letter-spacing: -2.5px;
+  color: var(--hero-heading);
 }
 
 .hero-copy h1 em {
-    color: #D99AA2;
-    font-weight: 400;
+  color: var(--hero-accent);
+  font-weight: 400;
+  display: inline-block;
 }
 
 .hero-eyebrow {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    gap: 16px;
-    color: #E3C9C7;
-    font-size: 10px;
-    letter-spacing: 5px;
-    margin-bottom: 35px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 16px;
+  color: var(--hero-muted);
+  font-size: 10px;
+  letter-spacing: 5px;
+  margin-bottom: 35px;
 }
 
 .eyebrow-line {
   width: 30px;
   height: 1px;
-  background: #D6A3A5;
+  background: var(--hero-accent);
 }
 
 .hero-caption {
-    margin-top: 30px;
-    color: #E7D9D6;
-    font-size: 14px;
-    line-height: 2;
-    letter-spacing: 0.3px;
+  margin-top: 30px;
+  color: var(--hero-caption);
+  font-size: 14px;
+  line-height: 2;
+  letter-spacing: 0.3px;
 }
 
-/* EXPLORE BUTTON */
+/* ==========================================
+   EXPLORE BUTTON
+========================================== */
 
 .hero-explore {
   margin: 35px 0 0;
@@ -228,46 +320,56 @@ html {
   align-items: center;
   gap: 24px;
   padding: 7px 8px 7px 25px;
-  border: 1px solid rgba(255, 249, 245, 0.65);
+  border: 1px solid var(--hero-border);
   border-radius: 50px;
-  color: #FFF9F5;
+  color: var(--hero-heading);
   text-decoration: none;
   font-size: 10px;
   letter-spacing: 1.8px;
-  transition: all 0.35s ease;
+  transition:
+    background 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease,
+    transform 0.4s ease;
 }
 
 .hero-explore:hover {
-  background: #673F49;
-  border-color: #A66B70;
+  background: var(--hero-accent-dark);
+  border-color: var(--hero-accent-hover);
+  color: #FFFFFF;
   padding-left: 32px;
 }
 
 .hero-arrow {
   height: 42px;
   width: 42px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #FFF9F5;
-  color: #493139;
-  transition: all 0.35s ease;
+  background: var(--hero-button-bg);
+  color: var(--hero-button-text);
+  transition:
+    transform 0.4s ease,
+    background 0.4s ease;
 }
 
 .hero-explore:hover .hero-arrow {
-  background: #D99AA2;
+  background: var(--hero-accent);
+  color: #FFFFFF;
   transform: rotate(-45deg);
 }
 
-/* SIDE NOTE */
+/* ==========================================
+   SIDE NOTE
+========================================== */
 
 .hero-side-note {
   position: absolute;
   right: 5.2%;
   bottom: 22%;
   text-align: right;
-  color: #F5E9E6;
+  color: var(--hero-side);
 }
 
 .hero-side-note span {
@@ -282,7 +384,9 @@ html {
   letter-spacing: 2px;
 }
 
-/* FOOTER */
+/* ==========================================
+   FOOTER
+========================================== */
 
 .hero-bottom {
   position: absolute;
@@ -294,13 +398,14 @@ html {
   align-items: center;
   justify-content: space-between;
   z-index: 5;
+  backdrop-filter: blur(2px);
 }
 
 .hero-bottom-left {
   display: flex;
   align-items: center;
   gap: 18px;
-  color: #E5D4D1;
+  color: var(--hero-footer);
   font-size: 9px;
   letter-spacing: 2px;
 }
@@ -308,14 +413,14 @@ html {
 .hero-bottom-divider {
   height: 1px;
   width: 27px;
-  background: #C99A9C;
+  background: var(--hero-accent);
 }
 
 .hero-scroll {
   display: flex;
   align-items: center;
   gap: 17px;
-  color: #F5E9E6;
+  color: var(--hero-side);
   text-decoration: none;
   font-size: 9px;
   letter-spacing: 2px;
@@ -325,34 +430,37 @@ html {
 .hero-scroll span {
   width: 36px;
   height: 36px;
-  border: 1px solid rgba(255, 249, 245, 0.6);
+  border: 1px solid var(--hero-scroll-border);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.35s ease;
+  transition: transform 0.4s ease, background 0.4s ease;
 }
 
 .hero-scroll:hover {
-  color: #D99AA2;
+  color: var(--hero-accent);
 }
 
 .hero-scroll:hover span {
-  background: #A66B70;
-  border-color: #A66B70;
+  background: var(--hero-accent-hover);
+  border-color: var(--hero-accent-hover);
+  color: #FFFFFF;
   transform: translateX(5px);
 }
 
 .hero-social {
-  color: #FFF9F5;
+  color: var(--hero-heading);
   transition: color 0.3s ease;
 }
 
 .hero-social:hover {
-  color: #D99AA2;
+  color: var(--hero-accent);
 }
 
-/* TABLET */
+/* ==========================================
+   TABLET
+========================================== */
 
 @media (max-width: 1000px) {
   .hero-header {
@@ -385,29 +493,31 @@ html {
   }
 }
 
-/* MOBILE */
+/* ==========================================
+   MOBILE
+========================================== */
+
 @media (max-width: 700px) {
-    .hero-content {
-        justify-content: center;
-        text-align: center;
-        padding: 120px 20px 130px;
-    }
+  .hero-content {
+    justify-content: center;
+    text-align: center;
+    padding: 120px 20px 130px;
+  }
 
-    .hero-eyebrow {
-        justify-content: center;
-        font-size: 8px;
-        letter-spacing: 3px;
-    }
+  .hero-eyebrow {
+    justify-content: center;
+    font-size: 8px;
+    letter-spacing: 3px;
+  }
 
-    .hero-copy {
-        max-width: 100%;
-    }
+  .hero-copy {
+    max-width: 100%;
+  }
 
-    .hero-explore {
-        margin: 30px auto 0;
-    }
-}
-@media (max-width: 700px) {
+  .hero-explore {
+    margin: 30px auto 0;
+  }
+
   .hero-page {
     min-height: 720px;
     height: 100svh;
@@ -439,7 +549,7 @@ html {
     font-size: 9px;
   }
 
-  .hero-background {
+  .hero-background-image {
     background-position: 58% center;
   }
 
@@ -505,9 +615,23 @@ html {
   .hero-social {
     display: none;
   }
+
+  .hero-petals {
+    opacity: 0.5;
+  }
+
+  .hero-scroll-indicator {
+    display: none;
+  }
+
+  .hero-side-note {
+    animation: none;
+  }
 }
 
-/* SMALL MOBILE */
+/* ==========================================
+   SMALL MOBILE
+========================================== */
 
 @media (max-width: 380px) {
   .brand-logo {
@@ -531,234 +655,83 @@ html {
   }
 }
 
-/* =================================
-   TheCozyStitch PREMIUM ANIMATIONS
-================================= */
-
-/* BACKGROUND CINEMATIC ZOOM */
-
-.hero-background {
-    will-change: transform;
-}
-
-
-/* BRAND HOVER */
-
-.brand-logo {
-    transition: color 0.4s ease;
-}
-
-.brand-logo:hover {
-    color: #D99AA2;
-}
-
-/* HEADLINE */
-
-.hero-copy h1 {
-    animation: headlineGlow 5s ease-in-out infinite alternate;
-}
-
-@keyframes headlineGlow {
-    from {
-        text-shadow: 0 0 0 rgba(217, 154, 162, 0);
-    }
-
-    to {
-        text-shadow: 0 0 25px rgba(217, 154, 162, 0.12);
-    }
-}
-
-/* EYEBROW LINES */
-
-.eyebrow-line {
-    animation: lineReveal 1.5s ease forwards;
-}
-
-@keyframes lineReveal {
-    from {
-        width: 0;
-        opacity: 0;
-    }
-
-    to {
-        width: 30px;
-        opacity: 1;
-    }
-}
-
-/* EXPLORE BUTTON */
-
-.hero-explore {
-    transition:
-        background 0.4s ease,
-        border-color 0.4s ease,
-        transform 0.4s ease;
-}
-
-.hero-arrow {
-    transition:
-        transform 0.4s ease,
-        background 0.4s ease;
-}
-
-/* SIDE NOTE */
-
-.hero-side-note {
-    animation: sideFloat 6s ease-in-out infinite;
-}
-
-@keyframes sideFloat {
-    0%, 100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-8px);
-    }
-}
-
-/* FOOTER */
-
-.hero-bottom {
-    backdrop-filter: blur(2px);
-}
-
-.hero-scroll span {
-    transition: transform 0.4s ease;
-}
-
-/* ACCESSIBILITY */
-
-@media (prefers-reduced-motion: reduce) {
-    .hero-copy h1,
-    .hero-side-note,
-    .hero-scroll span,
-    .eyebrow-line {
-        animation: none !important;
-    }
-}
-
-/* MOBILE */
-
-@media (max-width: 700px) {
-    .hero-side-note {
-        animation: none;
-    }
-
-    .hero-copy h1 {
-        animation: none;
-    }
-}
-
-/* ==================================
-   TheCozyStitch - NEW HERO ANIMATIONS
-================================== */
+/* ==========================================
+   MODERN HERO DETAILS
+========================================== */
 
 .hero-modern {
-    position: relative;
-    isolation: isolate;
+  position: relative;
+  isolation: isolate;
 }
 
 .hero-modern .hero-background {
-    will-change: transform, clip-path;
-}
-
-.hero-modern .hero-content {
-    will-change: transform, opacity;
-}
-
-/* FLOATING CROCHET-INSPIRED DETAILS */
-
-.hero-petal {
-    position: absolute;
-    bottom: 0;
-    display: block;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #F4C6CE, #B96D7B);
-    filter: blur(0.6px);
-    box-shadow: 0 0 12px rgba(217, 154, 162, 0.2);
-    opacity: 0.7;
-}
-
-.hero-petal {
-    position: absolute;
-    bottom: 0;
-    display: block;
-    border-radius: 80% 0 80% 0;
-    background: linear-gradient(135deg, #f4c6ce, #b96d7b);
-    filter: blur(0.4px);
-    box-shadow: 0 0 12px rgba(217, 154, 162, 0.2);
+  will-change: transform, clip-path;
 }
 
 .hero-modern .hero-content,
 .hero-modern .hero-bottom {
-    z-index: 2;
-}
-
-.hero-modern .hero-copy h1 em {
-    display: inline-block;
-    color: #D99AA2;
-    font-weight: 400;
-}
-
-.hero-modern .hero-eyebrow .eyebrow-line {
-    transform-origin: center;
-    animation: eyebrowGrow 1.2s ease forwards;
-}
-
-@keyframes eyebrowGrow {
-    from {
-        transform: scaleX(0);
-    }
-    to {
-        transform: scaleX(1);
-    }
+  z-index: 2;
 }
 
 .hero-modern .hero-explore {
-    transition:
-        background 0.4s ease,
-        color 0.4s ease,
-        border-color 0.4s ease;
+  transition:
+    background 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease;
 }
 
 .hero-modern .hero-arrow {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
+/* ==========================================
+   FLOATING CROCHET DETAILS
+========================================== */
+
+.hero-petal {
+  position: absolute;
+  bottom: 0;
+  display: block;
+  pointer-events: none;
+  border-radius: 80% 0 80% 0;
+  background: linear-gradient(135deg,
+      var(--hero-petal-start),
+      var(--hero-petal-end));
+}
+
+/* SCROLL INDICATOR */
+
 .hero-scroll-indicator {
-    position: absolute;
-    z-index: 3;
-    bottom: 34px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    gap: 9px;
-    color: rgba(255, 249, 245, 0.75);
-    font-size: 8px;
-    letter-spacing: 2px;
+  position: absolute;
+  z-index: 3;
+  bottom: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 9px;
+  color: var(--hero-scroll-indicator);
+  font-size: 8px;
+  letter-spacing: 2px;
 }
 
 .hero-scroll-indicator svg {
-    color: #D99AA2;
+  color: var(--hero-accent);
 }
 
-@media (max-width: 700px) {
-    .hero-petals {
-        opacity: 0.5;
-    }
-
-    .hero-scroll-indicator {
-        display: none;
-    }
-}
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
 
 @media (prefers-reduced-motion: reduce) {
-    .hero-petal {
-        display: none;
-    }
+  .hero-scroll span {
+    transition: none;
+  }
+
+  .hero-petal {
+    display: none;
+  }
 }

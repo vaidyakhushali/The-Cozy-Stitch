@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -9,18 +8,10 @@ const {
 
 const authMiddleware = require("../middlewares/authMiddleware");
 
-// Create Stripe Checkout Session
-router.post(
-  "/create-checkout-session",
-  authMiddleware,
-  createCheckoutSession
-);
+//* Create Stripe Checkout Session
+router.post("/create-checkout-session", authMiddleware, createCheckoutSession);
 
-// Verify Stripe Checkout Session
-router.post(
-  "/verify-session",
-  authMiddleware,
-  verifyCheckoutSession
-);
+//* Verify Stripe Checkout Session
+router.post("/verify-session", authMiddleware, verifyCheckoutSession);
 
 module.exports = router;

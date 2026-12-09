@@ -18,7 +18,7 @@
         #D99AA2
     );
     box-shadow: 0 0 10px rgba(217, 154, 162, 0.5);
-    transition: width 0.08s linear;
+    transform-origin: left;
 }
 
 .scroll-top-button {

@@ -83,7 +83,17 @@ function WhyTheCozyStitch() {
             >
               <div className="why-feature-top">
                 <span>{feature.number}</span>
-                <Icon size={27} strokeWidth={1.2} />
+                <motion.div
+                  className="why-feature-icon"
+                  whileHover={{
+                    rotate: index % 2 === 0 ? -12 : 12,
+                    scale: 1.12,
+                    y: -2,
+                  }}
+                  transition={{ type: "spring", stiffness: 280, damping: 16 }}
+                >
+                  <Icon size={27} strokeWidth={1.2} />
+                </motion.div>
               </div>
 
               <h3>{feature.title}</h3>

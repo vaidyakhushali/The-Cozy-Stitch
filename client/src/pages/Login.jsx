@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
-import "../styles/Auth.css";
+import { API_BASE_URL } from "../config/api";
 
 function Login() {
   const navigate = useNavigate();
@@ -22,6 +22,59 @@ function Login() {
     });
   };
 
+  //*MERGE GUEST WISHLIST INTO USER ACCOUNT
+  const mergeGuestWishlist = async (token) => {
+    const guestWishlistKey = "TheCozyStitchGuestWishlist";
+
+    try {
+      const guestWishlist = JSON.parse(
+        localStorage.getItem(guestWishlistKey) || "[]",
+      );
+
+      if (!Array.isArray(guestWishlist) || guestWishlist.length === 0) {
+        return;
+      }
+
+      const uniqueProductIds = [
+        ...new Set(
+          guestWishlist
+            .map((item) => Number(item.id || item.productId))
+            .filter((id) => Number.isInteger(id) && id > 0),
+        ),
+      ];
+
+      const results = await Promise.allSettled(
+        uniqueProductIds.map((productId) =>
+          axios.post(
+            `${API_BASE_URL}/wishlist`,
+            { productId },
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            },
+          ),
+        ),
+      );
+
+      const failedIds = uniqueProductIds.filter(
+        (_, index) => results[index].status === "rejected",
+      );
+
+      if (failedIds.length === 0) {
+        localStorage.removeItem(guestWishlistKey);
+      } else {
+        const remainingItems = guestWishlist.filter((item) =>
+          failedIds.includes(Number(item.id || item.productId)),
+        );
+
+        localStorage.setItem(guestWishlistKey, JSON.stringify(remainingItems));
+      }
+    } catch (error) {
+      console.error("Guest wishlist merge error:", error);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -29,23 +82,18 @@ function Login() {
     try {
       setLoading(true);
 
-      const response = await axios.post(
-        "http://localhost:5000/api/auth/login",
-        form,
-      );
+      const response = await axios.post(`${API_BASE_URL}/auth/login`, form);
 
-      // SAVE AUTHENTICATION DETAILS
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
-
-      // REFRESH NAVBAR AND FOOTER
-      window.dispatchEvent(new Event("authChanged"));
-
+      const token = response.data.token;
       const user = response.data.user;
 
-      alert("Welcome back to The Cozy Stitch!");
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
 
-      // ROLE-BASED REDIRECTION
+      await mergeGuestWishlist(token);
+
+      window.dispatchEvent(new Event("authChanged"));
+
       if (user.role?.toLowerCase() === "admin") {
         navigate("/admin", { replace: true });
       } else {
@@ -62,74 +110,62 @@ function Login() {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-image">
-        <div className="auth-image-content">
-          <span>HANDMADE WITH LOVE</span>
+    <>
+      <span className="auth-eyebrow">WELCOME BACK</span>
 
-          <h1>
-            Come back
-            <br />
-            to the cozy.
-          </h1>
+      <h2>Sign in.</h2>
 
-          <p>Your little world of handmade happiness awaits.</p>
+      <p className="auth-description">
+        Sign in to explore your favourite handmade creations.
+      </p>
+
+      {error && <div className="auth-error">{error}</div>}
+
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="login-email">EMAIL ADDRESS</label>
+
+        <input
+          id="login-email"
+          type="email"
+          name="email"
+          placeholder="you@example.com"
+          value={form.email}
+          onChange={handleChange}
+          autoComplete="email"
+          required
+        />
+
+        <label htmlFor="login-password">PASSWORD</label>
+
+        <input
+          id="login-password"
+          type="password"
+          name="password"
+          placeholder="Enter your password"
+          value={form.password}
+          onChange={handleChange}
+          autoComplete="current-password"
+          required
+        />
+
+        <div className="forgot-password-row">
+          <Link
+            to="/forgot-password"
+            onClick={() => console.log("Forgot Password clicked")}
+          >
+            Forgot Password?
+          </Link>
         </div>
-      </div>
 
-      <div className="auth-form-side">
-        <Link to="/" className="auth-brand">
-          THE COZY STITCH
-        </Link>
+        <button type="submit" disabled={loading}>
+          {loading ? "SIGNING IN..." : "SIGN IN"}
+        </button>
+      </form>
 
-        <div className="auth-form-container">
-          <span className="auth-eyebrow">WELCOME BACK</span>
-
-          <h2>Sign in.</h2>
-
-          <p className="auth-description">
-            Sign in to explore your favourite handmade creations.
-          </p>
-
-          {error && <div className="auth-error">{error}</div>}
-
-          <form onSubmit={handleSubmit}>
-            <label>EMAIL ADDRESS</label>
-
-            <input
-              type="email"
-              name="email"
-              placeholder="you@example.com"
-              value={form.email}
-              onChange={handleChange}
-              autoComplete="email"
-              required
-            />
-
-            <label>PASSWORD</label>
-
-            <input
-              type="password"
-              name="password"
-              placeholder="Enter your password"
-              value={form.password}
-              onChange={handleChange}
-              autoComplete="current-password"
-              required
-            />
-
-            <button type="submit" disabled={loading}>
-              {loading ? "SIGNING IN..." : "SIGN IN"}
-            </button>
-          </form>
-
-          <p className="auth-switch">
-            New to The Cozy Stitch?{" "}
-            <Link to="/register">Create an account</Link>
-          </p>
-        </div>
-      </div>
-    </div>
+      <p className="auth-switch">
+        New to The Cozy Stitch? <Link to="/register">Create an account</Link>
+      </p>
+    </>
   );
 }
 

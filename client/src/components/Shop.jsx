@@ -1,18 +1,26 @@
-
 import { useEffect, useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
+  ArrowUp,
   ShoppingBag,
   Heart,
   Search,
   SlidersHorizontal,
   X,
+  Check,
 } from "lucide-react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { loadProducts } from "../utils/loadProducts";
+import {
+  fetchWishlist,
+  addWishlistItem,
+  removeWishlistItem,
+} from "../utils/wishlist";
 import "../styles/Shop.css";
-
-const API_URL = "http://localhost:5000/api";
+import "../styles/MobileShop.css";
+import { API_BASE_URL } from "../config/api";
 
 const collectionDetails = {
   bouquets: {
@@ -75,98 +83,89 @@ const categories = [
   "ACCESSORIES",
 ];
 
+const luxuryEase = [0.22, 1, 0.36, 1];
+
+const headingContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.12,
+      delayChildren: 0.05,
+    },
+  },
+};
+
+const headingItemVariants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.8,
+      ease: luxuryEase,
+    },
+  },
+};
+
 const containerVariants = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.08 },
+    transition: {
+      staggerChildren: 0.07,
+      delayChildren: 0.04,
+    },
   },
 };
 
 const cardVariants = {
   hidden: {
     opacity: 0,
-    y: 35,
-    clipPath: "inset(12% 0 0 0)",
+    y: 28,
+    scale: 0.97,
   },
   visible: {
     opacity: 1,
     y: 0,
-    clipPath: "inset(0% 0 0 0)",
+    scale: 1,
     transition: {
-      duration: 0.75,
-      ease: [0.22, 1, 0.36, 1],
+      duration: 0.7,
+      ease: luxuryEase,
+    },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.95,
+    y: 12,
+    transition: {
+      duration: 0.25,
+      ease: "easeOut",
     },
   },
 };
-
-const normalizeCategory = (category = "") => {
-  const value = category.toUpperCase().trim();
-
-  if (value.includes("FLOWER") || value.includes("BOUQUET")) {
-    return "FLOWERS";
-  }
-
-  if (value.includes("BAG")) return "BAGS";
+const getImageUrl = (image) => {
+  if (!image) return "";
 
   if (
-    value.includes("PLUSH") ||
-    value.includes("AMIGURUMI")
+    image.startsWith("http://") ||
+    image.startsWith("https://") ||
+    image.startsWith("data:") ||
+    image.startsWith("blob:")
   ) {
-    return "PLUSHIES";
+    return image;
   }
 
-  if (value.includes("KEYCHAIN")) return "KEYCHAINS";
-
-  if (
-    value.includes("HOME DECOR") ||
-    value.includes("HOME DÉCOR")
-  ) {
-    return "HOME DECOR";
+  if (image.startsWith("/uploads/")) {
+    const backendUrl = API_BASE_URL.replace(/\/api\/?$/, "");
+    return `${backendUrl}${image}`;
   }
 
-  if (value.includes("ACCESSOR")) return "ACCESSORIES";
-
-  return value;
-};
-
-const getCollection = (category) => {
-  const normalized = normalizeCategory(category);
-
-  const collectionMap = {
-    FLOWERS: "bouquets",
-    BAGS: "bags",
-    PLUSHIES: "plushies",
-    KEYCHAINS: "keychains",
-    "HOME DECOR": "home-decor",
-    ACCESSORIES: "accessories",
-  };
-
-  return collectionMap[normalized] || "other";
-};
-
-const normalizeProduct = (product) => {
-  const category = normalizeCategory(product.category);
-
-  return {
-    ...product,
-    id: Number(product.id),
-    name: product.name || "Handmade Creation",
-    category,
-    collection: getCollection(category),
-    price: Number(product.price || 0),
-    oldPrice: Number(product.old_price ?? product.oldPrice ?? product.price ?? 0),
-    image:
-      product.image ||
-      product.image_url ||
-      product.product_image ||
-      "",
-    tag: product.tag || "HANDMADE",
-    description: product.description || "",
-    stock: Number(product.stock || 0),
-  };
+  //*Preserve existing frontend public-folder images.
+  return image;
 };
 
 function Shop() {
+  const shouldReduceMotion = useReducedMotion();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   const selectedCollection = searchParams.get("collection");
@@ -178,63 +177,90 @@ function Shop() {
         ? "plushies"
         : selectedCollection;
 
-  const collection = collectionDetails[selectedCollection] ||
-    collectionDetails[collectionKey];
+  const collection =
+    collectionDetails[selectedCollection] || collectionDetails[collectionKey];
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
   const [cart, setCart] = useState(() =>
-    JSON.parse(localStorage.getItem("TheCozyStitchCart") || "[]")
+    JSON.parse(localStorage.getItem("TheCozyStitchCart") || "[]"),
   );
 
   const [wishlist, setWishlist] = useState([]);
+  const [wishlistUpdating, setWishlistUpdating] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("featured");
   const [priceFilter, setPriceFilter] = useState("all");
+  const [viewedProducts, setViewedProducts] = useState(0);
 
-  // FETCH PRODUCTS FROM MYSQL DATABASE
+  //*FETCH PRODUCTS FROM MYSQL DATABASE
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchProducts = async () => {
       try {
         setLoading(true);
         setLoadError("");
-
-        const response = await fetch(`${API_URL}/products`);
-
-        if (!response.ok) {
-          throw new Error("Unable to load products.");
-        }
-
-        const data = await response.json();
-
-        const productList = Array.isArray(data)
-          ? data
-          : Array.isArray(data.products)
-            ? data.products
-            : [];
-
-        setProducts(productList.map(normalizeProduct));
+        setProducts(await loadProducts(controller.signal));
       } catch (error) {
+        if (controller.signal.aborted) return;
+
         console.error("Shop product loading error:", error);
         setLoadError(
-          "We couldn't load our handmade creations. Please try again."
+          "We couldn't load our handmade creations. Please try again.",
         );
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
     fetchProducts();
+
+    return () => controller.abort();
   }, []);
 
-  // KEEP CART COUNT IN SYNC
+  //*FETCH LOGGED-IN CUSTOMER WISHLIST
+  useEffect(() => {
+    let active = true;
+
+    const loadWishlist = async () => {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        setWishlist([]);
+        return;
+      }
+
+      try {
+        const items = await fetchWishlist();
+
+        if (active) {
+          setWishlist(
+            Array.isArray(items) ? items.map((item) => Number(item.id)) : [],
+          );
+        }
+      } catch (error) {
+        if (active) {
+          console.error("Wishlist loading error:", error.message);
+        }
+      }
+    };
+
+    loadWishlist();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  //*KEEP CART COUNT IN SYNC
   useEffect(() => {
     const syncCart = () => {
       const savedCart = JSON.parse(
-        localStorage.getItem("TheCozyStitchCart") || "[]"
+        localStorage.getItem("TheCozyStitchCart") || "[]",
       );
 
       setCart(savedCart);
@@ -249,22 +275,20 @@ function Shop() {
 
   const cartCount = cart.reduce(
     (total, item) => total + Number(item.quantity || 1),
-    0
+    0,
   );
 
-  // FILTER AND SORT PRODUCTS
+  //*FILTER AND SORT PRODUCTS
   const filteredProducts = useMemo(() => {
     let result = [...products];
 
     if (collectionKey) {
-      result = result.filter(
-        (product) => product.collection === collectionKey
-      );
+      result = result.filter((product) => product.collection === collectionKey);
     }
 
     if (selectedCategory !== "ALL") {
       result = result.filter(
-        (product) => product.category === selectedCategory
+        (product) => product.category === selectedCategory,
       );
     }
 
@@ -276,7 +300,7 @@ function Shop() {
           product.name.toLowerCase().includes(term) ||
           product.category.toLowerCase().includes(term) ||
           product.tag.toLowerCase().includes(term) ||
-          product.description.toLowerCase().includes(term)
+          product.description.toLowerCase().includes(term),
       );
     }
 
@@ -284,11 +308,11 @@ function Shop() {
       result = result.filter((product) => product.price < 500);
     } else if (priceFilter === "500to1000") {
       result = result.filter(
-        (product) => product.price >= 500 && product.price <= 1000
+        (product) => product.price >= 500 && product.price <= 1000,
       );
     } else if (priceFilter === "1000to2000") {
       result = result.filter(
-        (product) => product.price > 1000 && product.price <= 2000
+        (product) => product.price > 1000 && product.price <= 2000,
       );
     } else if (priceFilter === "above2000") {
       result = result.filter((product) => product.price > 2000);
@@ -302,7 +326,7 @@ function Shop() {
       result.sort(
         (a, b) =>
           new Date(b.created_at || 0) - new Date(a.created_at || 0) ||
-          b.id - a.id
+          b.id - a.id,
       );
     } else if (sortBy === "popular") {
       const popularTags = ["BESTSELLER", "POPULAR", "FAVOURITE"];
@@ -310,28 +334,51 @@ function Shop() {
       result.sort(
         (a, b) =>
           popularTags.indexOf(a.tag.toUpperCase()) -
-          popularTags.indexOf(b.tag.toUpperCase())
+          popularTags.indexOf(b.tag.toUpperCase()),
       );
     }
 
     return result;
-  }, [
-    products,
-    collectionKey,
-    selectedCategory,
-    search,
-    sortBy,
-    priceFilter,
-  ]);
+  }, [products, collectionKey, selectedCategory, search, sortBy, priceFilter]);
 
-  // ADD TO CART
+  //*COUNT UNIQUE PRODUCTS THAT THE CUSTOMER HAS SCROLLED INTO VIEW
+  useEffect(() => {
+    const productCards = document.querySelectorAll(
+      ".shop-section .product-grid .product-card",
+    );
+
+    if (!productCards.length) return;
+
+    const viewed = new Set();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            viewed.add(entry.target.dataset.productIndex);
+          }
+        });
+
+        setViewedProducts(viewed.size);
+      },
+      {
+        threshold: 0.35,
+      },
+    );
+
+    productCards.forEach((card) => observer.observe(card));
+
+    return () => observer.disconnect();
+  }, [filteredProducts]);
+
+  //*ADD TO CART
   const addToCart = (product) => {
     const existingCart = JSON.parse(
-      localStorage.getItem("TheCozyStitchCart") || "[]"
+      localStorage.getItem("TheCozyStitchCart") || "[]",
     );
 
     const existingItem = existingCart.find(
-      (item) => item.id === product.id && item.color === "Original"
+      (item) => item.id === product.id && item.color === "Original",
     );
 
     let updatedCart;
@@ -343,7 +390,7 @@ function Shop() {
               ...item,
               quantity: Number(item.quantity || 1) + 1,
             }
-          : item
+          : item,
       );
     } else {
       updatedCart = [
@@ -356,24 +403,43 @@ function Shop() {
       ];
     }
 
-    localStorage.setItem(
-      "TheCozyStitchCart",
-      JSON.stringify(updatedCart)
-    );
+    localStorage.setItem("TheCozyStitchCart", JSON.stringify(updatedCart));
 
     setCart(updatedCart);
 
-    window.dispatchEvent(
-      new Event("TheCozyStitchCartUpdated")
-    );
+    window.dispatchEvent(new Event("TheCozyStitchCartUpdated"));
   };
 
-  const toggleWishlist = (id) => {
-    setWishlist((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id]
-    );
+  //*ADD OR REMOVE PRODUCT FROM DATABASE WISHLIST
+  const toggleWishlist = async (id) => {
+    if (!localStorage.getItem("token")) {
+      alert("Please login to save products to your wishlist.");
+      navigate("/login");
+      return;
+    }
+
+    if (wishlistUpdating.includes(id)) return;
+
+    setWishlistUpdating((current) => [...current, id]);
+
+    try {
+      if (wishlist.includes(id)) {
+        await removeWishlistItem(id);
+
+        setWishlist((current) => current.filter((item) => item !== id));
+      } else {
+        await addWishlistItem(id);
+
+        setWishlist((current) =>
+          current.includes(id) ? current : [...current, id],
+        );
+      }
+    } catch (error) {
+      console.error("Wishlist update error:", error.message);
+      alert(error.message || "Unable to update your wishlist.");
+    } finally {
+      setWishlistUpdating((current) => current.filter((item) => item !== id));
+    }
   };
 
   const clearFilters = () => {
@@ -387,21 +453,21 @@ function Shop() {
     <section className="shop-section" id="shop">
       <motion.div
         className="shop-heading"
-        initial={{ opacity: 0, y: 35 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        variants={headingContainerVariants}
+        initial={shouldReduceMotion ? "visible" : "hidden"}
+        whileInView="visible"
         viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.9 }}
       >
         <div className="shop-heading-left">
-          <p className="shop-eyebrow">
+          <motion.p className="shop-eyebrow" variants={headingItemVariants}>
             ✦{" "}
             {collection
               ? collection.subtitle
               : "MADE WITH LOVE, STITCH BY STITCH"}{" "}
             ✦
-          </p>
+          </motion.p>
 
-          <h2>
+          <motion.h2 variants={headingItemVariants}>
             {collection ? (
               <>
                 Discover
@@ -415,24 +481,32 @@ function Shop() {
                 <em>made with love.</em>
               </>
             )}
-          </h2>
+          </motion.h2>
+
+          <motion.span
+            className="shop-heading-accent-line"
+            initial={shouldReduceMotion ? { scaleX: 1 } : { scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.9, delay: 0.25, ease: luxuryEase }}
+          />
         </div>
 
-        <div className="shop-heading-right">
+        <motion.div
+          className="shop-heading-right"
+          variants={headingItemVariants}
+        >
           <p>
             {collection
               ? collection.description
               : "Thoughtfully handcrafted crochet creations, made to bring warmth, joy and a little magic to everyday moments."}
           </p>
 
-          <Link
-            to={collection ? "/shop" : "/collections"}
-            className="view-all"
-          >
+          <Link to={collection ? "/shop" : "/collections"} className="view-all">
             {collection ? "VIEW ALL PRODUCTS" : "VIEW ALL COLLECTIONS"}
             <ArrowUpRight size={17} />
           </Link>
-        </div>
+        </motion.div>
       </motion.div>
 
       <div className="shop-topbar">
@@ -463,9 +537,12 @@ function Shop() {
       {/* FILTERS */}
       <motion.div
         className="shop-filter-panel"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
+        initial={
+          shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }
+        }
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.7, ease: luxuryEase }}
       >
         <div className="shop-search-box">
           <Search size={17} />
@@ -477,14 +554,22 @@ function Shop() {
             onChange={(e) => setSearch(e.target.value)}
           />
 
-          {search && (
-            <button
-              onClick={() => setSearch("")}
-              aria-label="Clear search"
-            >
-              <X size={16} />
-            </button>
-          )}
+          <AnimatePresence>
+            {search && (
+              <motion.button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="Clear search"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                whileTap={{ scale: 0.85 }}
+                transition={{ duration: 0.2 }}
+              >
+                <X size={16} />
+              </motion.button>
+            )}
+          </AnimatePresence>
         </div>
 
         <div className="shop-filter-controls">
@@ -520,30 +605,55 @@ function Shop() {
         </div>
 
         <div className="shop-category-filters">
-          {categories.map((category) => (
-            <button
-              key={category}
-              className={
-                selectedCategory === category ? "active" : ""
-              }
-              onClick={() => setSelectedCategory(category)}
-            >
-              {category === "ALL" ? "ALL CREATIONS" : category}
-            </button>
-          ))}
+          {categories.map((category) => {
+            const isActive = selectedCategory === category;
+            return (
+              <motion.button
+                key={category}
+                type="button"
+                className={isActive ? "active" : ""}
+                onClick={() => setSelectedCategory(category)}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="activeCategoryPill"
+                    className="shop-category-active-bg"
+                    transition={{
+                      type: "spring",
+                      stiffness: 380,
+                      damping: 32,
+                    }}
+                  />
+                )}
+                <span className="shop-category-label">
+                  {category === "ALL" ? "ALL CREATIONS" : category}
+                </span>
+              </motion.button>
+            );
+          })}
         </div>
 
-        {(search ||
-          selectedCategory !== "ALL" ||
-          priceFilter !== "all" ||
-          sortBy !== "featured") && (
-          <button
-            className="clear-shop-filters"
-            onClick={clearFilters}
-          >
-            CLEAR ALL FILTERS <X size={13} />
-          </button>
-        )}
+        <AnimatePresence>
+          {(search ||
+            selectedCategory !== "ALL" ||
+            priceFilter !== "all" ||
+            sortBy !== "featured") && (
+            <motion.button
+              type="button"
+              className="clear-shop-filters"
+              onClick={clearFilters}
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              whileHover={shouldReduceMotion ? undefined : { x: 3 }}
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
+              transition={{ duration: 0.2 }}
+            >
+              CLEAR ALL FILTERS <X size={13} />
+            </motion.button>
+          )}
+        </AnimatePresence>
       </motion.div>
 
       {/* LOADING */}
@@ -583,142 +693,192 @@ function Shop() {
           <motion.div
             className="product-grid"
             variants={containerVariants}
-            initial="hidden"
-            animate="visible"
+            initial={shouldReduceMotion ? "visible" : "hidden"}
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.05 }}
             key={`${selectedCollection}-${selectedCategory}-${search}-${sortBy}-${priceFilter}`}
           >
-            {filteredProducts.map((product, index) => {
-              const added = cart.some(
-                (item) =>
-                  Number(item.id) === product.id &&
-                  item.color === "Original"
-              );
+            <AnimatePresence mode="popLayout">
+              {filteredProducts.map((product, index) => {
+                const added = cart.some(
+                  (item) =>
+                    Number(item.id) === product.id && item.color === "Original",
+                );
 
-              const wished = wishlist.includes(product.id);
+                const wished = wishlist.includes(product.id);
 
-              const discount =
-                product.oldPrice > product.price && product.oldPrice > 0
-                  ? Math.round(
-                      ((product.oldPrice - product.price) /
-                        product.oldPrice) *
-                        100
-                    )
-                  : 0;
+                const discount =
+                  product.oldPrice > product.price && product.oldPrice > 0
+                    ? Math.round(
+                        ((product.oldPrice - product.price) /
+                          product.oldPrice) *
+                          100,
+                      )
+                    : 0;
 
-              return (
-                <motion.article
-                  className="product-card"
-                  key={product.id}
-                  variants={cardVariants}
-                  whileHover={{ y: -7 }}
-                  transition={{ duration: 0.35 }}
-                >
-                  <div className="product-image-wrap">
-                    <Link
-                      to={`/product/${product.id}`}
-                      className="product-image-link"
-                    >
-                      <motion.img
-                        src={product.image}
-                        alt={product.name}
-                        className="product-image"
-                        initial={{ scale: 1.08 }}
-                        animate={{ scale: 1 }}
-                        whileHover={{ scale: 1.07 }}
-                        transition={{ duration: 1.1 }}
-                      />
-                    </Link>
+                return (
+                  <motion.article
+                    className="product-card"
+                    data-product-index={index}
+                    key={product.id}
+                    layout={!shouldReduceMotion}
+                    variants={cardVariants}
+                    exit="exit"
+                    style={{ transformPerspective: 1000 }}
+                    whileHover={
+                      shouldReduceMotion
+                        ? undefined
+                        : {
+                            y: -8,
+                            rotateX: 1.5,
+                            rotateY: -1.5,
+                            transition: { duration: 0.35, ease: luxuryEase },
+                          }
+                    }
+                  >
+                    <span className="product-card-shine" aria-hidden="true" />
 
-                    <div className="product-image-overlay" />
-
-                    <span className="product-tag">
-                      {product.tag}
-                    </span>
-
-                    {discount > 0 && (
-                      <span className="product-discount">
-                        {discount}% OFF
-                      </span>
-                    )}
-
-                    <motion.button
-                      className={`product-wishlist ${
-                        wished ? "is-wished" : ""
-                      }`}
-                      onClick={() => toggleWishlist(product.id)}
-                      whileTap={{ scale: 0.75 }}
-                      aria-label={
-                        wished
-                          ? "Remove from wishlist"
-                          : "Add to wishlist"
-                      }
-                    >
-                      <motion.span
-                        animate={{
-                          scale: wished ? [1, 1.35, 1] : 1,
-                        }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        <Heart
-                          size={17}
-                          fill={wished ? "currentColor" : "none"}
-                        />
-                      </motion.span>
-                    </motion.button>
-
-                    <motion.button
-                      className={`add-to-bag ${
-                        added ? "bag-added" : ""
-                      }`}
-                      onClick={() => addToCart(product)}
-                      disabled={product.stock <= 0}
-                      whileTap={{ scale: 0.96 }}
-                    >
-                      <span>
-                        {product.stock <= 0
-                          ? "OUT OF STOCK"
-                          : added
-                            ? "ADDED TO BAG"
-                            : "ADD TO BAG"}
-                      </span>
-                      <span>{added ? "✓" : "+"}</span>
-                    </motion.button>
-
-                    <span className="product-index">
-                      {String(index + 1).padStart(2, "0")} /{" "}
-                      {String(filteredProducts.length).padStart(2, "0")}
-                    </span>
-                  </div>
-
-                  <div className="product-info">
-                    <div className="product-description">
-                      <p>{product.category}</p>
-
+                    <div className="product-image-wrap">
                       <Link
                         to={`/product/${product.id}`}
-                        className="product-name-link"
+                        className="product-image-link"
                       >
-                        <h3>{product.name}</h3>
+                        <motion.img
+                          src={getImageUrl(product.image)}
+                          alt={product.name}
+                          className="product-image"
+                          loading="lazy"
+                          decoding="async"
+                          initial={
+                            shouldReduceMotion
+                              ? { scale: 1, opacity: 1 }
+                              : { scale: 1.08, opacity: 0.85 }
+                          }
+                          whileInView={{ scale: 1, opacity: 1 }}
+                          viewport={{ once: true, amount: 0.15 }}  
+                          transition={{ duration: 0.9, ease: luxuryEase }}
+                        />
                       </Link>
-                    </div>
 
-                    <div className="product-price">
-                      <span>
-                        ₹{product.price.toLocaleString("en-IN")}
-                      </span>
+                      <div className="product-image-overlay" />
 
-                      {product.oldPrice > product.price && (
-                        <del>
-                          ₹{product.oldPrice.toLocaleString("en-IN")}
-                        </del>
+                      <span className="product-tag">{product.tag}</span>
+
+                      {discount > 0 && (
+                        <span className="product-discount">
+                          {discount}% OFF
+                        </span>
                       )}
-                    </div>
-                  </div>
 
-                  <div className="product-card-line" />
-                </motion.article>
-              );
-            })}
+                      <motion.button
+                        type="button"
+                        className={`product-wishlist ${
+                          wished ? "is-wished" : ""
+                        }`}
+                        onClick={() => toggleWishlist(product.id)}
+                        disabled={wishlistUpdating.includes(product.id)}
+                        whileHover={
+                          shouldReduceMotion ? undefined : { scale: 1.08 }
+                        }
+                        whileTap={
+                          shouldReduceMotion ? undefined : { scale: 0.78 }
+                        }
+                        aria-label={
+                          wished ? "Remove from wishlist" : "Add to wishlist"
+                        }
+                      >
+                        <motion.span
+                          key={wished ? "wished" : "unwished"}
+                          initial={shouldReduceMotion ? false : { scale: 0.75 }}
+                          animate={{
+                            scale: wished ? [1, 1.35, 1] : 1,
+                          }}
+                          transition={{ duration: 0.35, ease: luxuryEase }}
+                        >
+                          <Heart
+                            size={17}
+                            fill={wished ? "currentColor" : "none"}
+                          />
+                        </motion.span>
+                      </motion.button>
+
+                      <motion.button
+                        type="button"
+                        className={`add-to-bag ${added ? "bag-added" : ""}`}
+                        onClick={() => addToCart(product)}
+                        disabled={product.stock <= 0}
+                        whileTap={
+                          shouldReduceMotion ? undefined : { scale: 0.96 }
+                        }
+                      >
+                        <span>
+                          {product.stock <= 0
+                            ? "OUT OF STOCK"
+                            : added
+                              ? "ADDED TO BAG"
+                              : "ADD TO BAG"}
+                        </span>
+                        <motion.span
+                          className="add-to-bag-icon"
+                          key={added ? "check" : "plus"}
+                          initial={
+                            shouldReduceMotion
+                              ? false
+                              : { scale: 0.6, opacity: 0 }
+                          }
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ duration: 0.25, ease: luxuryEase }}
+                        >
+                          {added ? <Check size={15} /> : "+"}
+                        </motion.span>
+                      </motion.button>
+
+                      <span className="product-index">
+                        {String(index + 1).padStart(2, "0")} /{" "}
+                        {String(filteredProducts.length).padStart(2, "0")}
+                      </span>
+                    </div>
+
+                    <div className="product-info">
+                      <div className="product-description">
+                        <p>{product.category}</p>
+
+                        <Link
+                          to={`/product/${product.id}`}
+                          className="product-name-link"
+                        >
+                          <h3>{product.name}</h3>
+                        </Link>
+                      </div>
+
+                      <motion.div
+                        className="product-price"
+                        initial={
+                          shouldReduceMotion
+                            ? { opacity: 1, y: 0 }
+                            : { opacity: 0, y: 8 }
+                        }
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{
+                          duration: 0.5,
+                          delay: 0.12,
+                          ease: luxuryEase,
+                        }}
+                      >
+                        <span>₹{product.price.toLocaleString("en-IN")}</span>
+
+                        {product.oldPrice > product.price && (
+                          <del>₹{product.oldPrice.toLocaleString("en-IN")}</del>
+                        )}
+                      </motion.div>
+                    </div>
+
+                    <div className="product-card-line" />
+                  </motion.article>
+                );
+              })}
+            </AnimatePresence>
           </motion.div>
         ) : (
           <motion.div
@@ -728,14 +888,11 @@ function Shop() {
           >
             <h3>No creations found.</h3>
             <p>
-              Try another search or adjust your filters to discover
-              something lovely.
+              Try another search or adjust your filters to discover something
+              lovely.
             </p>
 
-            <button
-              className="shop-reset-button"
-              onClick={clearFilters}
-            >
+            <button className="shop-reset-button" onClick={clearFilters}>
               CLEAR FILTERS
             </button>
           </motion.div>
@@ -756,6 +913,45 @@ function Shop() {
 
         <span>THE COZY STITCH © 2026</span>
       </motion.div>
+
+      {/* MOBILE PRODUCT SCROLL PROGRESS + BACK TO TOP */}
+      {!loading && !loadError && filteredProducts.length > 0 && (
+        <div className="mobile-shop-progress">
+          <div className="mobile-shop-progress-copy">
+            <span>{Math.min(viewedProducts, filteredProducts.length)}</span>
+            <span className="mobile-shop-progress-divider">/</span>
+            <span>{filteredProducts.length} </span>
+          </div>
+
+          <div
+            className="mobile-shop-progress-track"
+            role="progressbar"
+            aria-label="Products viewed"
+            aria-valuemin={0}
+            aria-valuemax={filteredProducts.length}
+            aria-valuenow={Math.min(viewedProducts, filteredProducts.length)}
+          >
+            <span
+              style={{
+                width: `${
+                  (Math.min(viewedProducts, filteredProducts.length) /
+                    filteredProducts.length) *
+                  100
+                }%`,
+              }}
+            />
+          </div>
+
+          <button
+            type="button"
+            className="mobile-shop-top-button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            aria-label="Scroll to top"
+          >
+            <ArrowUp size={17} />
+          </button>
+        </div>
+      )}
     </section>
   );
 }
