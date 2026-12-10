@@ -257,6 +257,54 @@ exports.updateProduct = async (req, res) => {
   }
 };
 
+//*UPDATE ONLY PRODUCT STOCK (INVENTORY)
+exports.updateProductStock = async (req, res) => {
+  try {
+    const productId = getValidId(req.params.id);
+    const stock = req.body?.stock;
+    const stockValue =
+      typeof stock === "number"
+        ? stock
+        : typeof stock === "string" && stock.trim()
+          ? Number(stock)
+          : NaN;
+
+    if (!productId) {
+      return res.status(400).json({ message: "Invalid product ID." });
+    }
+
+    if (!Number.isInteger(stockValue) || stockValue < 0) {
+      return res.status(400).json({
+        message: "Stock must be a non-negative whole number.",
+      });
+    }
+
+    const [result] = await db.query(
+      "UPDATE products SET stock = ? WHERE id = ?",
+      [stockValue, productId],
+    );
+
+    if (result.affectedRows === 0) {
+      const [products] = await db.query(
+        "SELECT id FROM products WHERE id = ? LIMIT 1",
+        [productId],
+      );
+
+      if (products.length === 0) {
+        return res.status(404).json({ message: "Product not found." });
+      }
+    }
+
+    return res.status(200).json({
+      message: "Stock updated successfully.",
+      stock: stockValue,
+    });
+  } catch (error) {
+    console.error("Update Product Stock Error:", error.message);
+    return res.status(500).json({ message: "Failed to update stock." });
+  }
+};
+
 //*DELETE PRODUCT
 exports.deleteProduct = async (req, res) => {
   try {

@@ -2699,3 +2699,273 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =========================================================
+   MOBILE ADMIN NAVIGATION — matching The Cozy Stitch mobile UI
+   Desktop sidebar remains unchanged.
+========================================================= */
+.admin-mobile-topbar,
+.admin-mobile-bottom-nav,
+.admin-mobile-menu,
+.admin-mobile-menu-backdrop {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .admin-mobile-topbar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 1005;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 19px;
+    background: rgba(16, 13, 15, .97);
+    border-bottom: 1px solid #38272e;
+    backdrop-filter: blur(16px);
+  }
+
+  .admin-mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff9f5;
+    text-decoration: none;
+    min-width: 0;
+  }
+
+  .admin-mobile-brand-icon {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    color: #d99aa2;
+    border: 1px solid #62404a;
+    border-radius: 50%;
+  }
+
+  .admin-mobile-brand>span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .admin-mobile-brand strong {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    letter-spacing: 1.1px;
+    white-space: nowrap;
+  }
+
+  .admin-mobile-brand small {
+    color: #c18a96;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+
+  .admin-mobile-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .admin-mobile-icon-btn {
+    width: 34px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff9f5;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .admin-mobile-icon-btn:active {
+    color: #d99aa2;
+  }
+
+  .admin-mobile-menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 76px 0 0;
+    z-index: 1001;
+    border: 0;
+    background: rgba(0, 0, 0, .48);
+  }
+
+  .admin-mobile-menu {
+    display: flex;
+    position: fixed;
+    z-index: 1002;
+    top: 76px;
+    right: 0;
+    width: min(310px, 86vw);
+    padding: 22px 18px 24px;
+    flex-direction: column;
+    gap: 7px;
+    background: #171115;
+    border: 1px solid #38272e;
+    border-top: 0;
+    border-radius: 0 0 0 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .4);
+    transform: translateY(-12px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .22s ease, transform .22s ease, visibility .22s;
+  }
+
+  .admin-mobile-menu.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .admin-mobile-menu-label {
+    padding: 2px 11px 10px;
+    color: #a98d96;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+  }
+
+  .admin-mobile-menu a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 46px;
+    padding: 0 12px;
+    color: #c0b0b5;
+    text-decoration: none;
+    border-radius: 10px;
+    font-size: 13px;
+    transition: background .2s, color .2s;
+  }
+
+  .admin-mobile-menu a.active {
+    color: #e2a6b0;
+    background: rgba(217, 154, 162, .12);
+  }
+
+  .admin-mobile-menu .admin-mobile-store-link {
+    justify-content: space-between;
+    margin-top: 12px;
+    border-top: 1px solid #38272e;
+    border-radius: 0;
+    padding-top: 13px;
+    color: #d99aa2;
+  }
+
+  .admin-mobile-bottom-nav {
+    position: fixed;
+    z-index: 1000;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    min-height: 70px;
+    padding: 8px 5px max(8px, env(safe-area-inset-bottom));
+    background: rgba(19, 14, 18, .98);
+    border-top: 1px solid #38272e;
+    backdrop-filter: blur(18px);
+  }
+
+  .admin-mobile-bottom-nav a {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    color: #96868d;
+    text-decoration: none;
+    font-size: 9px;
+    font-weight: 500;
+    transition: color .2s, transform .2s;
+  }
+
+  .admin-mobile-bottom-nav a span {
+    white-space: nowrap;
+  }
+
+  .admin-mobile-bottom-nav a.active {
+    color: #d99aa2;
+  }
+
+  .admin-mobile-bottom-nav a:active {
+    transform: scale(.94);
+  }
+
+  .admin-dashboard .admin-sidebar,
+  .admin-orders-page .admin-sidebar,
+  .admin-inventory-page .admin-sidebar,
+  .admin-products-layout .admin-sidebar {
+    display: none !important;
+  }
+
+  .admin-dashboard,
+  .admin-orders-page,
+  .admin-inventory-page,
+  .admin-products-layout {
+    display: block !important;
+    width: 100%;
+    min-height: 100vh;
+    padding-top: 76px;
+    padding-bottom: 86px;
+    overflow-x: clip;
+  }
+
+  .admin-main,
+  .admin-orders-main,
+  .admin-inventory-main,
+  .admin-products-page,
+  .admin-products-main {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0 !important;
+  }
+
+  .admin-main,
+  .admin-orders-main,
+  .admin-inventory-main {
+    padding: 25px 15px 30px !important;
+  }
+
+  .admin-products-main {
+    padding: 25px 15px 30px !important;
+  }
+
+  .admin-topbar {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 380px) {
+  .admin-mobile-topbar {
+    padding: 0 13px;
+  }
+
+  .admin-mobile-brand strong {
+    font-size: 14px;
+  }
+
+  .admin-mobile-top-actions {
+    gap: 9px;
+  }
+
+  .admin-mobile-bottom-nav {
+    min-height: 66px;
+  }
+
+  .admin-mobile-bottom-nav a {
+    font-size: 8px;
+  }
+
+  .admin-mobile-bottom-nav a svg {
+    width: 18px;
+    height: 18px;
+  }
+}

@@ -6,6 +6,7 @@ const {
   getProductById,
   addProduct,
   updateProduct,
+  updateProductStock,
   deleteProduct,
 } = require("../controllers/productController");
 
@@ -42,6 +43,13 @@ router.put(
   adminMiddleware,
   uploadProductImage,
   updateProduct,
+);
+
+router.patch(
+  "/:id/stock",
+  authMiddleware,
+  adminMiddleware,
+  updateProductStock,
 );
 
 router.delete("/:id", authMiddleware, adminMiddleware, deleteProduct);

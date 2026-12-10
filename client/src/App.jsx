@@ -1,5 +1,11 @@
 import { lazy, Suspense, useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useLocation,
+  Navigate,
+} from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 
 import Hero from "./components/Hero";
@@ -12,7 +18,6 @@ import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
 import ScrollProgress from "./components/ScrollProgress";
 import ShopByFeeling from "./components/ShopByFeeling";
-
 
 const Register = lazy(() => import("./pages/Register"));
 const Login = lazy(() => import("./pages/Login"));
@@ -29,7 +34,46 @@ const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminProducts = lazy(() => import("./pages/AdminProducts"));
 const Collections = lazy(() => import("./pages/Collections"));
 const Wishlist = lazy(() => import("./pages/Wishlist"));
+const AdminOrders = lazy(() => import("./pages/AdminOrders"));
+const AdminInventory = lazy(() => import("./pages/AdminInventory"));
 
+// GET AUTHENTICATION DETAILS
+const getAuthDetails = () => {
+  const token = localStorage.getItem("token");
+
+  try {
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+
+    return { token, user };
+  } catch {
+    return { token: null, user: null };
+  }
+};
+
+// PROTECTED ROUTE
+function ProtectedRoute({ children, role }) {
+  const location = useLocation();
+  const { token, user } = getAuthDetails();
+
+  // NOT LOGGED IN
+  if (!token || !user) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+
+  const userRole = user.role?.toLowerCase();
+
+  // ADMIN ONLY ROUTES
+  if (role === "admin" && userRole !== "admin") {
+    return <Navigate to="/" replace />;
+  }
+
+  // CUSTOMER ONLY ROUTES
+  if (role === "customer" && userRole === "admin") {
+    return <Navigate to="/admin" replace />;
+  }
+
+  return children;
+}
 
 function Home() {
   return (
@@ -41,10 +85,6 @@ function Home() {
       <Newsletter />
     </>
   );
-}
-
-function PageTransition({ children }) {
-  return <div className="page-transition">{children}</div>;
 }
 
 function ScrollToTop() {
@@ -64,25 +104,23 @@ function ScrollToTop() {
 function AnimatedRoutes() {
   const location = useLocation();
 
-  //*AUTHENTICATION PAGES
+  // AUTHENTICATION PAGES
   const isAuthPage =
     location.pathname === "/login" ||
     location.pathname === "/register" ||
     location.pathname === "/forgot-password" ||
     location.pathname.startsWith("/reset-password/");
 
-  //*ADMIN PAGES
+  // ADMIN PAGES
   const isAdminPage = location.pathname.startsWith("/admin");
 
-  //*CUSTOMER LAYOUT
+  // CUSTOMER LAYOUT
   const showCustomerLayout = !isAuthPage && !isAdminPage;
 
   return (
     <>
-      {/* CUSTOMER NAVBAR */}
       {showCustomerLayout && <Navbar />}
 
-      {/* CUSTOMER SCROLL PROGRESS */}
       {showCustomerLayout && <ScrollProgress />}
 
       <AnimatePresence mode="wait" initial={false}>
@@ -105,35 +143,14 @@ function AnimatedRoutes() {
             }
           >
             <Routes location={location}>
-              {/* HOME */}
-              <Route
-                path="/"
-                element={
-                  <PageTransition>
-                    <Home />
-                  </PageTransition>
-                }
-              />
+              {/* CUSTOMER HOME */}
+              <Route path="/" element={<Home />} />
 
               {/* SHOP */}
-              <Route
-                path="/shop"
-                element={
-                  <PageTransition>
-                    <Shop />
-                  </PageTransition>
-                }
-              />
+              <Route path="/shop" element={<Shop />} />
 
               {/* COLLECTIONS */}
-              <Route
-                path="/collections"
-                element={
-                  <PageTransition>
-                    <Collections />
-                  </PageTransition>
-                }
-              />
+              <Route path="/collections" element={<Collections />} />
 
               {/* AUTHENTICATION */}
               <Route element={<AuthLayout />}>
@@ -147,72 +164,44 @@ function AnimatedRoutes() {
               </Route>
 
               {/* PRODUCTS */}
-              <Route
-                path="/product/:id"
-                element={
-                  <PageTransition>
-                    <ProductDetails />
-                  </PageTransition>
-                }
-              />
+              <Route path="/product/:id" element={<ProductDetails />} />
 
               {/* WISHLIST */}
-              <Route
-                path="/wishlist"
-                element={
-                  <PageTransition>
-                    <Wishlist />
-                  </PageTransition>
-                }
-              />
+              <Route path="/wishlist" element={<Wishlist />} />
 
               {/* CART */}
-              <Route
-                path="/cart"
-                element={
-                  <PageTransition>
-                    <Cart />
-                  </PageTransition>
-                }
-              />
+              <Route path="/cart" element={<Cart />} />
 
-              {/* CHECKOUT */}
+              {/* CUSTOMER CHECKOUT */}
               <Route
                 path="/checkout"
                 element={
-                  <PageTransition>
+                  <ProtectedRoute role="customer">
                     <Checkout />
-                  </PageTransition>
+                  </ProtectedRoute>
                 }
               />
 
               {/* ORDER SUCCESS */}
-              <Route
-                path="/order-success"
-                element={
-                  <PageTransition>
-                    <OrderSuccess />
-                  </PageTransition>
-                }
-              />
+              <Route path="/order-success" element={<OrderSuccess />} />
 
               {/* CUSTOMER ORDERS */}
               <Route
                 path="/orders"
                 element={
-                  <PageTransition>
+                  <ProtectedRoute role="customer">
                     <OrderHistory />
-                  </PageTransition>
+                  </ProtectedRoute>
                 }
               />
 
-              {/* PROFILE */}
+              {/* CUSTOMER PROFILE */}
               <Route
                 path="/profile"
                 element={
-                  <PageTransition>
+                  <ProtectedRoute role="customer">
                     <Profile />
-                  </PageTransition>
+                  </ProtectedRoute>
                 }
               />
 
@@ -220,9 +209,9 @@ function AnimatedRoutes() {
               <Route
                 path="/admin"
                 element={
-                  <PageTransition>
+                  <ProtectedRoute role="admin">
                     <AdminDashboard />
-                  </PageTransition>
+                  </ProtectedRoute>
                 }
               />
 
@@ -230,18 +219,34 @@ function AnimatedRoutes() {
               <Route
                 path="/admin/products"
                 element={
-                  <PageTransition>
+                  <ProtectedRoute role="admin">
                     <AdminProducts />
-                  </PageTransition>
+                  </ProtectedRoute>
                 }
               />
-              
+              <Route
+                path="/admin/orders"
+                element={
+                  <ProtectedRoute role="admin">
+                    <AdminOrders />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/inventory"
+                element={
+                  <ProtectedRoute role="admin">
+                    <AdminInventory />
+                  </ProtectedRoute>
+                }
+              />
+              {/* UNKNOWN ROUTES */}
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
         </motion.div>
       </AnimatePresence>
 
-      {/* CUSTOMER FOOTER */}
       {showCustomerLayout && <Footer />}
     </>
   );
@@ -249,13 +254,12 @@ function AnimatedRoutes() {
 
 function App() {
   return (
-  
-      <MotionConfig reducedMotion="user">
-        <BrowserRouter>
-          <ScrollToTop />
-          <AnimatedRoutes />
-        </BrowserRouter>
-      </MotionConfig>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <ScrollToTop />
+        <AnimatedRoutes />
+      </BrowserRouter>
+    </MotionConfig>
   );
 }
 

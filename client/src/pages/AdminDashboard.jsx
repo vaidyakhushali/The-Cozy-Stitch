@@ -21,7 +21,6 @@ import {
   X,
   CheckCheck,
   LayoutDashboard,
-  ChartNoAxesCombined,
   Search,
   RefreshCw,
   Boxes,
@@ -30,6 +29,7 @@ import {
   Plus,
 } from "lucide-react";
 
+import AdminMobileNav from "../pages/AdminMobileNav";
 import { API_BASE_URL } from "../config/api";
 import "../styles/AdminDashboard.css";
 
@@ -678,11 +678,15 @@ function AdminDashboard() {
     orders.map((order) => order.email?.toLowerCase()).filter(Boolean),
   ).size;
 
-  const pendingOrders = orders.filter((order) =>
-    ["pending payment", "processing"].includes(
-      String(order.status || "").toLowerCase(),
-    ),
+  const pendingPaymentOrders = orders.filter(
+    (order) => String(order.status || "").toLowerCase() === "pending payment",
   ).length;
+
+  const processingOrders = orders.filter(
+    (order) => String(order.status || "").toLowerCase() === "processing",
+  ).length;
+
+  const pendingOrders = pendingPaymentOrders + processingOrders;
 
   const deliveredOrders = orders.filter(
     (order) => String(order.status || "").toLowerCase() === "delivered",
@@ -775,18 +779,48 @@ function AdminDashboard() {
   });
 
   //*LATEST PRODUCTS
-  const latestProducts = [...products].slice(0, 4);
-
+  const latestProducts = useMemo(
+    () =>
+      [...products]
+        .sort(
+          (a, b) =>
+            new Date(b.created_at || 0).getTime() -
+            new Date(a.created_at || 0).getTime(),
+        )
+        .slice(0, 4),
+    [products],
+  );
   const orderStatusItems = [
-    { label: "Delivered", value: deliveredOrders, className: "delivered" },
-    { label: "Shipped", value: shippedOrders, className: "shipped" },
+    {
+      label: "Pending Payment",
+      value: pendingPaymentOrders,
+      className: "pending",
+    },
+    {
+      label: "Processing",
+      value: processingOrders,
+      className: "processing",
+    },
+    {
+      label: "Shipped",
+      value: shippedOrders,
+      className: "shipped",
+    },
     {
       label: "Out for Delivery",
       value: outForDeliveryOrders,
       className: "shipped",
     },
-    { label: "Processing", value: pendingOrders, className: "processing" },
-    { label: "Cancelled", value: cancelledOrders, className: "cancelled" },
+    {
+      label: "Delivered",
+      value: deliveredOrders,
+      className: "delivered",
+    },
+    {
+      label: "Cancelled",
+      value: cancelledOrders,
+      className: "cancelled",
+    },
   ];
 
   const totalStatusOrders = orderStatusItems.reduce(
@@ -816,26 +850,25 @@ function AdminDashboard() {
         <div className="admin-sidebar-label">WORKSPACE</div>
 
         <nav className="admin-sidebar-nav">
-          <a href="#overview" className="active">
+          <Link to="/admin" className="active">
             <LayoutDashboard size={18} />
             <span>Overview</span>
-          </a>
-          <a href="#orders">
+          </Link>
+
+          <Link to="/admin/orders">
             <ShoppingBag size={18} />
             <span>Orders</span>
-          </a>
-          <a href="#products">
+          </Link>
+
+          <Link to="/admin/products">
             <Package size={18} />
             <span>Products</span>
-          </a>
-          <a href="#inventory">
+          </Link>
+
+          <Link to="/admin/inventory">
             <Boxes size={18} />
             <span>Inventory</span>
-          </a>
-          <a href="#analytics">
-            <ChartNoAxesCombined size={18} />
-            <span>Analytics</span>
-          </a>
+          </Link>
         </nav>
 
         <div className="admin-sidebar-promo">
@@ -856,6 +889,7 @@ function AdminDashboard() {
         </div>
       </aside>
 
+      <AdminMobileNav active="overview" />
       {/* MAIN CONTENT */}
       <section className="admin-main" id="overview">
         {/* TOP BAR */}
@@ -1237,7 +1271,7 @@ function AdminDashboard() {
                 <span className="admin-eyebrow">STORE ACTIVITY</span>
                 <h2>Recent Orders</h2>
               </div>
-              <Link to="/orders" className="admin-panel-link">
+              <Link to="/admin/orders" className="admin-panel-link">
                 View all <ArrowUpRight size={15} />
               </Link>
             </div>
@@ -1717,7 +1751,7 @@ function AdminDashboard() {
               <strong>{outOfStockProducts.length}</strong>
             </div>
 
-            <Link to="/admin/products" className="admin-panel-link">
+            <Link to="/admin/inventory" className="admin-panel-link">
               Manage inventory <ArrowUpRight size={15} />
             </Link>
           </motion.section>
@@ -1734,7 +1768,7 @@ function AdminDashboard() {
             <Link to="/admin/products">
               <Plus size={16} /> Add Product
             </Link>
-            <Link to="/orders">
+            <Link to="/admin/orders">
               <Truck size={16} /> Manage Orders
             </Link>
           </div>

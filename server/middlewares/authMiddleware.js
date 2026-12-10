@@ -1,4 +1,4 @@
-const jwt = require("jsonwebtoken"); 
+const jwt = require("jsonwebtoken");
 
 const authMiddleware = (req, res, next) => {
   try {
@@ -33,7 +33,10 @@ const authMiddleware = (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     //**VALIDATE TOKEN PAYLOAD
-    if (!decoded.id || !decoded.role) {
+    if (
+      !decoded.id ||
+      !["admin", "customer"].includes(String(decoded.role).toLowerCase())
+    ) {
       return res.status(401).json({
         message: "Invalid authentication token.",
       });
@@ -42,7 +45,7 @@ const authMiddleware = (req, res, next) => {
     //**ATTACH USER DETAILS TO REQUEST
     req.user = {
       id: decoded.id,
-      role: decoded.role,
+      role: String(decoded.role).toLowerCase(),
     };
 
     next();
