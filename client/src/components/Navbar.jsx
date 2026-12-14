@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   House,
@@ -32,6 +32,8 @@ const adminNavItems = [
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileMenuRef = useRef(null);
   const [cartCount, setCartCount] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [authVersion, setAuthVersion] = useState(0);
@@ -163,6 +165,32 @@ function Navbar() {
     };
   }, [authVersion, fetchNotifications, isAuthenticated]);
 
+  //*CLOSE PROFILE MENU ON OUTSIDE CLICK OR ESCAPE
+  useEffect(() => {
+    if (!profileOpen) return undefined;
+
+    const handlePointerDown = (event) => {
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(event.target)
+      ) {
+        setProfileOpen(false);
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setProfileOpen(false);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [profileOpen]);
+
   //*CLOSE MOBILE MENU
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -191,6 +219,7 @@ function Navbar() {
   const closeMenu = () => {
     setMenuOpen(false);
     setNotificationOpen(false);
+    setProfileOpen(false);
   };
 
   //*LOGOUT
@@ -200,6 +229,7 @@ function Navbar() {
 
     setNotifications([]);
     setNotificationOpen(false);
+    setProfileOpen(false);
     setAuthVersion((version) => version + 1);
 
     closeMenu();
@@ -329,23 +359,6 @@ function Navbar() {
                 {item.name}
               </NavLink>
             ))}
-
-            {isAdmin ? (
-              <Link to="/" className="navbar-link">
-                View Store
-              </Link>
-            ) : (
-              user && (
-                <NavLink
-                  to="/orders"
-                  className={({ isActive }) =>
-                    isActive ? "navbar-link active" : "navbar-link"
-                  }
-                >
-                  My Orders
-                </NavLink>
-              )
-            )}
           </nav>
 
           {/* NAVIGATION ACTIONS */}
@@ -356,13 +369,6 @@ function Navbar() {
               </Link>
             ) : (
               <>
-                {!isAdmin && (
-                  <Link to="/profile" className="navbar-profile-link">
-                    <User size={16} />
-                    MY PROFILE
-                  </Link>
-                )}
-
                 {/* NOTIFICATIONS */}
                 <div className="navbar-notification-wrap">
                   <button
@@ -490,10 +496,110 @@ function Navbar() {
                   </AnimatePresence>
                 </div>
 
-                <button className="navbar-logout-button" onClick={handleLogout}>
-                  <LogOut size={15} />
-                  LOGOUT
-                </button>
+                {!isAdmin ? (
+                  <div className="navbar-profile-wrap" ref={profileMenuRef}>
+                    <button
+                      type="button"
+                      className={`navbar-profile-trigger ${profileOpen ? "profile-trigger-active" : ""}`}
+                      onClick={() => {
+                        setProfileOpen((previous) => !previous);
+                        setNotificationOpen(false);
+                        setMenuOpen(false);
+                      }}
+                      aria-label="Open account menu"
+                      aria-haspopup="menu"
+                      aria-expanded={profileOpen}
+                      aria-controls="navbar-profile-menu"
+                    >
+                      <span className="navbar-profile-avatar">
+                        <User size={17} />
+                      </span>
+                      <span className="navbar-profile-trigger-label">
+                        ACCOUNT
+                      </span>
+                      <span
+                        className={`navbar-profile-chevron ${profileOpen ? "is-open" : ""}`}
+                      />
+                    </button>
+
+                    <AnimatePresence>
+                      {profileOpen && (
+                        <motion.div
+                          id="navbar-profile-menu"
+                          className="navbar-profile-dropdown"
+                          role="menu"
+                          initial={
+                            prefersReducedMotion
+                              ? false
+                              : { opacity: 0, y: -8, scale: 0.98 }
+                          }
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                          transition={{
+                            duration: prefersReducedMotion ? 0 : 0.18,
+                          }}
+                        >
+                          <div className="navbar-profile-dropdown-heading">
+                            <span className="navbar-profile-avatar dropdown-avatar">
+                              <User size={17} />
+                            </span>
+                            <span>
+                              <strong>
+                                {user?.name || user?.full_name || "My Account"}
+                              </strong>
+                              <small>Manage your account</small>
+                            </span>
+                          </div>
+
+                          <Link
+                            to="/profile"
+                            role="menuitem"
+                            className="navbar-profile-menu-link"
+                            onClick={() => setProfileOpen(false)}
+                          >
+                            <User size={16} />
+                            <span>My Profile</span>
+                          </Link>
+                          <Link
+                            to="/orders"
+                            role="menuitem"
+                            className="navbar-profile-menu-link"
+                            onClick={() => setProfileOpen(false)}
+                          >
+                            <Package size={16} />
+                            <span>My Orders</span>
+                          </Link>
+                          <Link
+                            to="/wishlist"
+                            role="menuitem"
+                            className="navbar-profile-menu-link"
+                            onClick={() => setProfileOpen(false)}
+                          >
+                            <Heart size={16} />
+                            <span>My Wishlist</span>
+                          </Link>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className="navbar-profile-menu-link profile-logout-link"
+                            onClick={handleLogout}
+                          >
+                            <LogOut size={16} />
+                            <span>Logout</span>
+                          </button>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                ) : (
+                  <button
+                    className="navbar-logout-button"
+                    onClick={handleLogout}
+                  >
+                    <LogOut size={15} />
+                    LOGOUT
+                  </button>
+                )}
               </>
             )}
 
@@ -508,18 +614,9 @@ function Navbar() {
                   <User size={19} />
                 </Link>
 
-                <Link
-                  to="/wishlist"
-                  className="navbar-wishlist"
-                  aria-label="My Wishlist"
-                  title="My Wishlist"
-                >
-                  <Heart size={19} />
-                </Link>
-
                 <Link to="/cart" className="navbar-cart">
                   <ShoppingBag size={17} />
-                  <span>CART</span>
+                  <span></span>
 
                   {cartCount > 0 && (
                     <motion.span
@@ -545,7 +642,11 @@ function Navbar() {
 
             <button
               className="navbar-menu-button"
-              onClick={() => setMenuOpen(!menuOpen)}
+              onClick={() => {
+                setMenuOpen((previous) => !previous);
+                setProfileOpen(false);
+                setNotificationOpen(false);
+              }}
               aria-label="Toggle menu"
               aria-expanded={menuOpen}
               aria-controls="navbar-mobile-menu"
@@ -667,12 +768,12 @@ function Navbar() {
           </NavLink>
 
           <NavLink
-            to="/collections"
+            to="/shop"
             className="mobile-bottom-nav-link"
             onClick={closeMenu}
           >
             <Grid2X2 size={19} />
-            <span>Categories</span>
+            <span>Shop</span>
           </NavLink>
 
           <NavLink

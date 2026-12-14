@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -105,8 +104,7 @@ function Checkout() {
     Number(item.price || 0) + Number(item.giftAddonPrice || 0);
 
   const getOriginalUnitPrice = (item) =>
-    Number(item.oldPrice || item.price || 0) +
-    Number(item.giftAddonPrice || 0);
+    Number(item.oldPrice || item.price || 0) + Number(item.giftAddonPrice || 0);
 
   const subtotal = cart.reduce(
     (total, item) => total + getUnitPrice(item) * Number(item.quantity || 1),
@@ -175,21 +173,18 @@ function Checkout() {
     setIsValidatingCoupon(true);
 
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/orders/validate-coupon`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            couponCode: normalizedCoupon,
-            email: normalizedEmail,
-            subtotal,
-          }),
+      const response = await fetch(`${API_BASE_URL}/orders/validate-coupon`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-      );
+        body: JSON.stringify({
+          couponCode: normalizedCoupon,
+          email: normalizedEmail,
+          subtotal,
+        }),
+      });
 
       const result = await response.json();
 
@@ -208,9 +203,7 @@ function Checkout() {
       });
 
       setCouponCode(result.couponCode);
-      setCouponMessage(
-        result.message || "Coupon applied successfully!",
-      );
+      setCouponMessage(result.message || "Coupon applied successfully!");
     } catch (error) {
       console.error("Coupon validation error:", error);
       setCouponError(error.message || "Unable to apply coupon.");
@@ -748,8 +741,8 @@ function Checkout() {
             </div>
 
             <p className="checkout-tax-note">
-              Enter the unique code sent to your newsletter email. Your
-              checkout email must match your subscribed email.
+              Enter the unique code sent to your newsletter email. Your checkout
+              email must match your subscribed email.
             </p>
 
             {couponMessage && (

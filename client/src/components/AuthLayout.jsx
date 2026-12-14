@@ -46,14 +46,16 @@ function AuthLayout() {
           </div>
         </motion.section>
 
-        {/* DIAGONAL CURTAIN PANEL */} 
+        {/* DIAGONAL CURTAIN PANEL */}
+
         <motion.aside
-          className={`auth-curtain ${
-            isRegister ? "curtain-left" : "curtain-right"
-          }`}
+          className="auth-curtain"
           initial={false}
           animate={{
             left: isRegister ? "0%" : "45%",
+            clipPath: isRegister
+              ? "polygon(0 0, 100% 0, 90% 100%, 0 100%)"
+              : "polygon(10% 0, 100% 0, 100% 100%, 18% 100%)",
           }}
           transition={{
             duration: 0.95,

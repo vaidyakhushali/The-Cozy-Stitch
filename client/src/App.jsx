@@ -37,7 +37,7 @@ const Wishlist = lazy(() => import("./pages/Wishlist"));
 const AdminOrders = lazy(() => import("./pages/AdminOrders"));
 const AdminInventory = lazy(() => import("./pages/AdminInventory"));
 
-// GET AUTHENTICATION DETAILS
+//*GET AUTHENTICATION DETAILS
 const getAuthDetails = () => {
   const token = localStorage.getItem("token");
 
@@ -50,24 +50,24 @@ const getAuthDetails = () => {
   }
 };
 
-// PROTECTED ROUTE
+//*PROTECTED ROUTE
 function ProtectedRoute({ children, role }) {
   const location = useLocation();
   const { token, user } = getAuthDetails();
 
-  // NOT LOGGED IN
+  //*NOT LOGGED IN
   if (!token || !user) {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
   const userRole = user.role?.toLowerCase();
 
-  // ADMIN ONLY ROUTES
+  //*ADMIN ONLY ROUTES
   if (role === "admin" && userRole !== "admin") {
     return <Navigate to="/" replace />;
   }
 
-  // CUSTOMER ONLY ROUTES
+  //*CUSTOMER ONLY ROUTES
   if (role === "customer" && userRole === "admin") {
     return <Navigate to="/admin" replace />;
   }
@@ -104,17 +104,17 @@ function ScrollToTop() {
 function AnimatedRoutes() {
   const location = useLocation();
 
-  // AUTHENTICATION PAGES
+  //*AUTHENTICATION PAGES
   const isAuthPage =
     location.pathname === "/login" ||
     location.pathname === "/register" ||
     location.pathname === "/forgot-password" ||
     location.pathname.startsWith("/reset-password/");
 
-  // ADMIN PAGES
+  //*ADMIN PAGES
   const isAdminPage = location.pathname.startsWith("/admin");
 
-  // CUSTOMER LAYOUT
+  //*CUSTOMER LAYOUT
   const showCustomerLayout = !isAuthPage && !isAdminPage;
 
   return (

@@ -23,7 +23,7 @@ exports.getWishlist = async (req, res) => {
                 p.id,
                 p.name,
                 p.category,
-                p.price,
+                p.price,  
                 p.old_price,
                 p.image,
                 p.tag,

@@ -1,4 +1,3 @@
-
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap");
 
 /* =========================================
@@ -261,32 +260,35 @@
    DIAGONAL CURTAIN PANEL
 ========================================= */
 
+
 .auth-curtain {
   position: absolute;
   top: 0;
   bottom: 0;
+  left: 45%;
   width: 55%;
+  height: 100%;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
   overflow: hidden;
-  background:
-    radial-gradient(circle at 85% 15%, rgba(217, 154, 162, 0.15), transparent 38%),
-    linear-gradient(145deg, #49232f 0%, var(--burgundy) 55%, var(--wine-dark) 100%);
-  color: var(--warm-ivory);
   z-index: 3;
-  transition: left 0.8s cubic-bezier(0.77, 0, 0.18, 1);
+
+  background:
+    radial-gradient(circle at 85% 15%,
+      rgba(217, 154, 162, 0.15),
+      transparent 38%),
+    linear-gradient(145deg,
+      #49232f 0%,
+      #351720 55%,
+      #1a0d12 100%);
+
+  color: #fff9f5;
+  will-change: left, clip-path;
 }
 
-.auth-curtain.curtain-right {
-  left: 45%;
-  clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%);
-}
-
-.auth-curtain.curtain-left {
-  left: 0;
-  clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%);
-}
 
 /* =========================================
    CURTAIN DECORATION
@@ -481,6 +483,7 @@
   .auth-form-side.form-right {
     left: 0;
   }
+
   .auth-form-container {
     max-width: 100%;
   }
@@ -555,6 +558,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .auth-form-side,
   .auth-curtain,
   .auth-form-container input,
@@ -563,6 +567,7 @@
     transition: none;
   }
 }
+
 .forgot-password-row {
   display: flex;
   justify-content: flex-end;
@@ -581,6 +586,7 @@
   color: #D99AA2;
   text-decoration: underline;
 }
+
 .auth-success {
   display: flex;
   align-items: flex-start;
@@ -593,4 +599,19 @@
   color: #28633b;
   font-size: 13px;
   line-height: 1.6;
+}
+@media (max-width: 900px) {
+  .auth-curtain {
+    top: 64px;
+    bottom: auto;
+    left: 0 !important;
+    width: 100%;
+    height: 182px;
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 88%,
+      0 100%
+    ) !important;
+  }
 }
