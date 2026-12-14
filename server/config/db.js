@@ -27,7 +27,12 @@ async function connectDB() {
 
     return true;
   } catch (error) {
-    console.error("MySQL connection failed:", error.message);
+    console.error("MySQL connection failed:", {
+      message: error.message,
+      code: error.code,
+      address: error.address,
+      port: error.port,
+    });
     throw error;
   } finally {
     if (connection) {
