@@ -1,7 +1,15 @@
+
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Mail } from "lucide-react";
 import "../styles/Newsletter.css";
+
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL?.trim() ||
+  (import.meta.env.DEV
+    ? "http://localhost:5000/api"
+    : "https://the-cozy-stitch-production.up.railway.app/api")
+).replace(/\/+$/, "");
 
 function Newsletter() {
   const [email, setEmail] = useState("");
@@ -23,14 +31,14 @@ function Newsletter() {
       setMessage("");
 
       const response = await fetch(
-        "http://localhost:5000/api/newsletter/subscribe",
+        `${API_BASE_URL}/newsletter/subscribe`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ email }),
-        },
+          body: JSON.stringify({ email: email.trim() }),
+        }
       );
 
       const data = await response.json();
@@ -59,7 +67,9 @@ function Newsletter() {
         viewport={{ once: true }}
         transition={{ duration: 0.8 }}
       >
-        <span className="newsletter-label">A LITTLE LOVE IN YOUR INBOX</span>
+        <span className="newsletter-label">
+          A LITTLE LOVE IN YOUR INBOX
+        </span>
 
         <h2>
           Stay in the loop
