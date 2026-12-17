@@ -26,6 +26,12 @@ const items = [
     icon: Boxes,
     key: "inventory",
   },
+  {
+    label: "Custom Orders",
+    path: "/admin/custom-orders",
+    icon: Package,
+    key: "custom-orders",
+  },
   
 ];
 

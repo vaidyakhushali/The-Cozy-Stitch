@@ -37,7 +37,7 @@ async function connectDB() {
   } finally {
     if (connection) {
       connection.release();
-    }
+    } 
   }
 }
 

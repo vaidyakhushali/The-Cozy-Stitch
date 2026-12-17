@@ -149,6 +149,38 @@ exports.resetPassword = async (req, res) => {
     }
 
     const reset = resets[0];
+
+    // Get the user's current hashed password
+    const [userRows] = await connection.query(
+      "SELECT password, email FROM users WHERE id = ?",
+      [reset.user_id],
+    );
+
+    if (userRows.length === 0) {
+      await connection.rollback();
+
+      return res.status(404).json({
+        message: "User account not found.",
+      });
+    }
+
+    const currentHashedPassword = userRows[0].password;
+
+    // Check whether the new password is the same as the current password
+    const isSamePassword = await bcrypt.compare(
+      password,
+      currentHashedPassword,
+    );
+
+    if (isSamePassword) {
+      await connection.rollback();
+
+      return res.status(400).json({
+        message:
+          "You cannot reuse your current password. Please choose a different password.",
+      });
+    }
+
     const hashedPassword = await bcrypt.hash(password, 12);
 
     await connection.query("UPDATE users SET password = ? WHERE id = ?", [
@@ -156,10 +188,10 @@ exports.resetPassword = async (req, res) => {
       reset.user_id,
     ]);
     //**CLEAR PREVIOUS LOGIN LOCKOUTS AFTER PASSWORD RESET
-    const [userRows] = await connection.query(
-      "SELECT email FROM users WHERE id = ?",
-      [reset.user_id],
-    );
+    // Clear previous login lockouts after password reset
+    await connection.query("DELETE FROM login_attempts WHERE email = ?", [
+      userRows[0].email,
+    ]);
 
     await connection.query("DELETE FROM login_attempts WHERE email = ?", [
       userRows[0].email,

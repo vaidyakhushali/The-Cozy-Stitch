@@ -18,6 +18,7 @@ import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
 import ScrollProgress from "./components/ScrollProgress";
 import ShopByFeeling from "./components/ShopByFeeling";
+import LoadingScreen from "./components/LoadingScreen";
 
 const Register = lazy(() => import("./pages/Register"));
 const Login = lazy(() => import("./pages/Login"));
@@ -36,6 +37,8 @@ const Collections = lazy(() => import("./pages/Collections"));
 const Wishlist = lazy(() => import("./pages/Wishlist"));
 const AdminOrders = lazy(() => import("./pages/AdminOrders"));
 const AdminInventory = lazy(() => import("./pages/AdminInventory"));
+const AdminCustomOrders = lazy(() => import("./pages/AdminCustomOrders"));
+const CustomOrders = lazy(() => import("./pages/CustomOrders"));
 
 //*GET AUTHENTICATION DETAILS
 const getAuthDetails = () => {
@@ -135,13 +138,8 @@ function AnimatedRoutes() {
             ease: [0.22, 1, 0.36, 1],
           }}
         >
-          <Suspense
-            fallback={
-              <div className="route-loading" role="status">
-                Preparing your handmade experience...
-              </div>
-            }
-          >
+          <Suspense fallback={<LoadingScreen />}>
+          
             <Routes location={location}>
               {/* CUSTOMER HOME */}
               <Route path="/" element={<Home />} />
@@ -151,6 +149,9 @@ function AnimatedRoutes() {
 
               {/* COLLECTIONS */}
               <Route path="/collections" element={<Collections />} />
+
+              {/* CUSTOM ORDERS */}
+              <Route path="/custom-orders" element={<CustomOrders />} />
 
               {/* AUTHENTICATION */}
               <Route element={<AuthLayout />}>
@@ -240,6 +241,16 @@ function AnimatedRoutes() {
                   </ProtectedRoute>
                 }
               />
+              <Route
+                path="/admin/custom-orders"
+                element={
+                  <ProtectedRoute role="admin">
+                    <AdminCustomOrders />
+                  </ProtectedRoute>
+                }
+              />
+
+              {/* ADMIN DASHBOARD */}
               {/* UNKNOWN ROUTES */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

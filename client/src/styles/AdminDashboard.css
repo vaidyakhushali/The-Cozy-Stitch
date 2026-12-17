@@ -46,6 +46,11 @@
    SIDEBAR
 ========================================== */
 
+
+/* ==========================================
+   PREMIUM ADMIN SIDEBAR
+========================================== */
+
 .admin-sidebar {
   position: sticky;
   top: 0;
@@ -55,16 +60,19 @@
   width: 245px;
   height: 100vh;
   min-height: 100vh;
-  padding: 30px 19px 22px;
-  background: #171114;
-  border-right: 1px solid var(--admin-border);
+  padding: 28px 16px 20px;
+  background:
+    linear-gradient(180deg, #1d1419 0%, #151013 100%);
+  border-right: 1px solid rgba(217, 154, 162, 0.13);
 }
 
 .admin-brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 5px 7px 35px;
+  padding: 5px 8px 30px;
+  margin-bottom: 25px;
+  border-bottom: 1px solid rgba(217, 154, 162, 0.12);
   color: var(--admin-text);
   text-decoration: none;
 }
@@ -72,91 +80,120 @@
 .admin-brand-icon {
   display: grid;
   place-items: center;
-  width: 43px;
-  height: 43px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
   color: var(--admin-pink);
-  background: #38272e;
-  border: 1px solid rgba(217, 154, 162, 0.15);
-  border-radius: 12px;
+  background: linear-gradient(145deg, #493039, #291b22);
+  border: 1px solid rgba(217, 154, 162, 0.25);
+  border-radius: 13px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.2);
 }
 
 .admin-brand>span:last-child {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .admin-brand strong {
   font-family: 'Playfair Display', serif;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
+  letter-spacing: 0.3px;
 }
 
 .admin-brand small {
-  color: var(--admin-muted);
+  color: #bd8994;
   font-size: 9px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 2px;
 }
 
 .admin-sidebar-label {
-  margin-bottom: 12px;
+  margin: 0 0 13px;
   padding: 0 12px;
-  color: var(--admin-soft);
-  font-size: 10px;
+  color: #806a70;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 1.7px;
+  letter-spacing: 2px;
 }
 
 .admin-sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .admin-sidebar-nav a {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 13px;
-  padding: 12px 13px;
+  min-height: 46px;
+  padding: 0 13px;
+  overflow: hidden;
   border: 1px solid transparent;
-  border-radius: 9px;
-  color: var(--admin-muted);
-  font-size: 13px;
+  border-radius: 10px;
+  color: #b9a6a8;
+  font-size: 12px;
   font-weight: 500;
   text-decoration: none;
-  transition: all 0.25s ease;
+  transition: background 0.25s ease, color 0.25s ease,
+    border-color 0.25s ease, transform 0.25s ease;
+}
+
+.admin-sidebar-nav a svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: #a98690;
+  transition: color 0.25s ease;
 }
 
 .admin-sidebar-nav a:hover {
-  background: rgba(166, 107, 112, 0.12);
-  color: var(--admin-pink);
+  background: rgba(217, 154, 162, 0.08);
+  border-color: rgba(217, 154, 162, 0.1);
+  color: #fff4f3;
   transform: translateX(3px);
 }
 
-.admin-sidebar-nav a.active {
-  background: rgba(166, 107, 112, 0.2);
-  border-color: rgba(217, 154, 162, 0.15);
+.admin-sidebar-nav a:hover svg {
   color: var(--admin-pink);
+}
+
+.admin-sidebar-nav a.active {
+  background: linear-gradient(100deg,
+      rgba(166, 107, 112, 0.28),
+      rgba(166, 107, 112, 0.08));
+  border-color: rgba(217, 154, 162, 0.2);
+  color: #f1c1c6;
   font-weight: 700;
+  box-shadow: inset 3px 0 0 #d99aa2;
+}
+
+.admin-sidebar-nav a.active svg {
+  color: #e5aab2;
 }
 
 .admin-sidebar-promo {
   margin-top: auto;
-  padding: 18px 15px;
-  background: linear-gradient(145deg, #2a1c23, #1b1418);
-  border: 1px solid var(--admin-border);
-  border-radius: 12px;
+  padding: 17px 15px;
+  background:
+    radial-gradient(circle at top right, rgba(217, 154, 162, 0.13), transparent 55%),
+    linear-gradient(145deg, #2b1d24, #1b1418);
+  border: 1px solid rgba(217, 154, 162, 0.15);
+  border-radius: 13px;
 }
 
 .admin-promo-icon {
   display: grid;
   place-items: center;
-  width: 37px;
-  height: 37px;
-  margin-bottom: 14px;
-  background: #38272e;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 13px;
+  background: rgba(217, 154, 162, 0.13);
+  border: 1px solid rgba(217, 154, 162, 0.15);
   border-radius: 10px;
   color: var(--admin-pink);
 }
@@ -166,47 +203,54 @@
   color: var(--admin-text);
   font-family: 'Playfair Display', serif;
   font-size: 15px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .admin-sidebar-promo p {
-  margin: 8px 0 14px;
+  margin: 7px 0 13px;
   color: var(--admin-muted);
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1.7;
 }
 
 .admin-sidebar-promo a {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   color: var(--admin-pink);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   text-decoration: none;
+}
+
+.admin-sidebar-promo a:hover {
+  color: white;
 }
 
 .admin-sidebar-bottom {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 23px 5px 0;
+  gap: 9px;
+  margin-top: 17px;
+  padding: 15px 7px 0;
+  border-top: 1px solid rgba(217, 154, 162, 0.1);
   color: var(--admin-muted);
-  font-size: 11px;
+  font-size: 10px;
 }
 
 .admin-sidebar-bottom small {
   margin-left: auto;
   color: var(--admin-green);
-  font-size: 10px;
+  font-size: 9px;
 }
 
 .admin-online-dot {
   width: 7px;
   height: 7px;
+  flex-shrink: 0;
   border-radius: 50%;
-  background: #62aa83;
-  box-shadow: 0 0 0 4px rgba(98, 170, 131, 0.12);
+  background: #78bd8b;
+  box-shadow: 0 0 0 4px rgba(120, 189, 139, 0.1);
 }
 
 /* ==========================================
@@ -835,13 +879,7 @@
   gap: 5px;
 }
 
-.admin-chart-x-labels span,
-.admin-analytics-chart .admin-chart-x-labels span {
-  color: var(--admin-muted);
-  font-size: 9px;
-}
-
-.admin-chart-empty,
+.ad .admin-chart-empty,
 .admin-analytics-chart .admin-chart-empty {
   position: absolute;
   inset: 0 0 28px;
@@ -849,7 +887,8 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  gap: 9px;
+  gap: 14px;
+  padding: 20px;
   color: var(--admin-muted);
   text-align: center;
 }
@@ -857,18 +896,26 @@
 .admin-chart-empty svg,
 .admin-analytics-chart .admin-chart-empty svg {
   color: var(--admin-pink);
+  width: 1050px;
+  height: 35px;
+  flex-shrink: 0;
+  display: block;
 }
 
 .admin-chart-empty strong,
 .admin-analytics-chart .admin-chart-empty strong {
   color: var(--admin-text);
   font-size: 12px;
+  line-height: 1.5;
 }
 
 .admin-chart-empty span,
 .admin-analytics-chart .admin-chart-empty span {
   font-size: 10px;
+  line-height: 1.6;
+  max-width: 300px;
 }
+
 
 /* ==========================================
    DASHBOARD GRID

@@ -44,15 +44,27 @@ function ResetPassword() {
       });
 
       setSuccess(response.data.message);
+      setPassword("");
+      setConfirmPassword("");
 
       setTimeout(() => {
         navigate("/login", { replace: true });
       }, 2500);
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Unable to reset your password. Please try again.",
-      );
+      const errorMessage = err.response?.data?.message;
+
+      if (
+        errorMessage?.toLowerCase().includes("reuse") ||
+        errorMessage?.toLowerCase().includes("current password")
+      ) {
+        setError(
+          "You cannot reuse your current password. Please choose a different password.",
+        );
+      } else {
+        setError(
+          errorMessage || "Unable to reset your password. Please try again.",
+        );
+      }
     } finally {
       setLoading(false);
     }

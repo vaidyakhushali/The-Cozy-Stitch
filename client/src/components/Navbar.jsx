@@ -23,6 +23,7 @@ const customerNavItems = [
   { name: "Home", path: "/" },
   { name: "Shop", path: "/shop" },
   { name: "Collections", path: "/collections" },
+  { name: "Custom Orders", path: "/custom-orders" },
 ];
 
 const adminNavItems = [
@@ -727,6 +728,15 @@ function Navbar() {
                       onClick={closeMenu}
                     >
                       Login
+                    </Link>
+                    
+                    <Link
+                      to="/custom-orders"
+                      className="mobile-link"
+                      onClick={closeMenu}
+                    >
+                      <ShoppingBag size={17} />
+                      Custom Orders
                     </Link>
 
                     <Link

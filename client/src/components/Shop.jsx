@@ -194,6 +194,7 @@ function Shop() {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("featured");
   const [priceFilter, setPriceFilter] = useState("all");
+  const [mobilePanel, setMobilePanel] = useState(null);
   const [viewedProducts, setViewedProducts] = useState(0);
 
   //*FETCH PRODUCTS FROM MYSQL DATABASE
@@ -572,6 +573,32 @@ function Shop() {
           </AnimatePresence>
         </div>
 
+        {/* MOBILE FILTER ACTIONS */}
+        <div className="mobile-shop-filter-actions">
+          <button
+            type="button"
+            className={`mobile-shop-filter-button ${
+              priceFilter !== "all" ? "has-active-filter" : ""
+            }`}
+            onClick={() => setMobilePanel("filter")}
+            aria-label="Open price filters"
+          >
+            <SlidersHorizontal size={17} />
+            <span>FILTER</span>
+            {priceFilter !== "all" && <i />}
+          </button>
+
+          <button
+            type="button"
+            className="mobile-shop-filter-button"
+            onClick={() => setMobilePanel("sort")}
+            aria-label="Open sorting options"
+          >
+            <span>SORT</span>
+            <ArrowUpRight size={16} />
+          </button>
+        </div>
+
         <div className="shop-filter-controls">
           <label className="shop-select-wrap">
             <SlidersHorizontal size={15} />
@@ -655,6 +682,114 @@ function Shop() {
           )}
         </AnimatePresence>
       </motion.div>
+
+      {/* MOBILE FILTER / SORT BOTTOM SHEET */}
+      <AnimatePresence>
+        {mobilePanel && (
+          <motion.div
+            className="mobile-shop-sheet-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setMobilePanel(null)}
+          >
+            <motion.div
+              className="mobile-shop-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="mobile-shop-sheet-title"
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 30, stiffness: 300 }}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="mobile-shop-sheet-handle" />
+              <div className="mobile-shop-sheet-heading">
+                <h3 id="mobile-shop-sheet-title">
+                  {mobilePanel === "filter"
+                    ? "Refine your search"
+                    : "Sort creations"}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setMobilePanel(null)}
+                  aria-label="Close panel"
+                >
+                  <X size={19} />
+                </button>
+              </div>
+
+              {mobilePanel === "filter" ? (
+                <div className="mobile-shop-sheet-section">
+                  <p>PRICE RANGE</p>
+                  {[
+                    ["all", "All prices"],
+                    ["under500", "Under ₹500"],
+                    ["500to1000", "₹500 – ₹1,000"],
+                    ["1000to2000", "₹1,000 – ₹2,000"],
+                    ["above2000", "Above ₹2,000"],
+                  ].map(([value, label]) => (
+                    <button
+                      type="button"
+                      key={value}
+                      className={priceFilter === value ? "selected" : ""}
+                      onClick={() => setPriceFilter(value)}
+                    >
+                      <span>{label}</span>
+                      {priceFilter === value && <Check size={17} />}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="mobile-shop-sheet-section">
+                  <p>SORT BY</p>
+                  {[
+                    ["featured", "Featured"],
+                    ["popular", "Most popular"],
+                    ["newest", "Newest"],
+                    ["price-low", "Price: low to high"],
+                    ["price-high", "Price: high to low"],
+                  ].map(([value, label]) => (
+                    <button
+                      type="button"
+                      key={value}
+                      className={sortBy === value ? "selected" : ""}
+                      onClick={() => {
+                        setSortBy(value);
+                        setMobilePanel(null);
+                      }}
+                    >
+                      <span>{label}</span>
+                      {sortBy === value && <Check size={17} />}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="mobile-shop-sheet-footer">
+                <button
+                  type="button"
+                  className="mobile-shop-sheet-reset"
+                  onClick={() => {
+                    if (mobilePanel === "filter") setPriceFilter("all");
+                    else setSortBy("featured");
+                  }}
+                >
+                  RESET
+                </button>
+                <button
+                  type="button"
+                  className="mobile-shop-sheet-apply"
+                  onClick={() => setMobilePanel(null)}
+                >
+                  SHOW {filteredProducts.length} CREATIONS
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* LOADING */}
       {loading && (
@@ -755,7 +890,7 @@ function Shop() {
                               : { scale: 1.08, opacity: 0.85 }
                           }
                           whileInView={{ scale: 1, opacity: 1 }}
-                          viewport={{ once: true, amount: 0.15 }}  
+                          viewport={{ once: true, amount: 0.15 }}
                           transition={{ duration: 0.9, ease: luxuryEase }}
                         />
                       </Link>

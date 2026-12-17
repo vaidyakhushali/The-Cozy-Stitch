@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -43,23 +42,21 @@ function Register() {
     try {
       setLoading(true);
 
-      await axios.post(
-        `${API_BASE_URL}/auth/register`,
-        {
-          name: form.name.trim(),
-          email: form.email.trim().toLowerCase(),
-          password: form.password,
-        }
+      const response = await axios.post(`${API_BASE_URL}/auth/register`, {
+        name: form.name.trim(),
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+      });
+
+      alert(
+        response.data.message ||
+          "Account created successfully! Please sign in.",
       );
 
-      alert("Account created successfully! Please sign in.");
-
       navigate("/login", { replace: true });
-
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-        "Registration failed. Please try again." 
+        err.response?.data?.message || "Registration failed. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -68,28 +65,17 @@ function Register() {
 
   return (
     <>
-      <span className="auth-eyebrow">
-        JOIN OUR COMMUNITY
-      </span>
-
       <h2>Create account.</h2>
 
       <p className="auth-description">
-        Become a part of The Cozy Stitch and discover
-        thoughtfully handmade creations.
+        Become a part of The Cozy Stitch and discover thoughtfully handmade
+        creations.
       </p>
 
-      {error && (
-        <div className="auth-error">
-          {error}
-        </div>
-      )}
+      {error && <div className="auth-error">{error}</div>}
 
       <form onSubmit={handleSubmit}>
-
-        <label htmlFor="register-name">
-          FULL NAME
-        </label>
+        <label htmlFor="register-name">FULL NAME</label>
 
         <input
           id="register-name"
@@ -102,9 +88,7 @@ function Register() {
           required
         />
 
-        <label htmlFor="register-email">
-          EMAIL ADDRESS
-        </label>
+        <label htmlFor="register-email">EMAIL ADDRESS</label>
 
         <input
           id="register-email"
@@ -117,9 +101,7 @@ function Register() {
           required
         />
 
-        <label htmlFor="register-password">
-          PASSWORD
-        </label>
+        <label htmlFor="register-password">PASSWORD</label>
 
         <input
           id="register-password"
@@ -133,9 +115,7 @@ function Register() {
           required
         />
 
-        <label htmlFor="register-confirm-password">
-          CONFIRM PASSWORD
-        </label>
+        <label htmlFor="register-confirm-password">CONFIRM PASSWORD</label>
 
         <input
           id="register-confirm-password"
@@ -151,14 +131,10 @@ function Register() {
         <button type="submit" disabled={loading}>
           {loading ? "CREATING ACCOUNT..." : "CREATE ACCOUNT"}
         </button>
-
       </form>
 
       <p className="auth-switch">
-        Already have an account?{" "}
-        <Link to="/login">
-          Sign in
-        </Link>
+        Already have an account? <Link to="/login">Sign in</Link>
       </p>
     </>
   );

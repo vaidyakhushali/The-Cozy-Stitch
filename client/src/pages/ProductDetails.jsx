@@ -16,6 +16,25 @@ import { API_BASE_URL } from "../config/api";
 import { normalizeProduct } from "../utils/products";
 import "../styles/ProductDetails.css";
 
+// COLOUR-SPECIFIC BOUQUET IMAGES
+const bouquetColorImages = {
+  "Blush Pink": "/images/bouquet-blush-pink.png",
+  "Baby Pink": "/images/bouquet-baby-pink.png",
+  Lavender: "/images/bouquet-lavender.png",
+  Peach: "/images/bouquet-peach.png",
+  Red: "/images/bouquet-red.png",
+  "Pastel Yellow": "/images/bouquet-pastel-yellow.png",
+};
+
+const dahliaToteColorImages = {
+  Cream: "/images/dahlia-crochet-tote-cream.png",
+  "Chocolate Brown": "/images/dahlia-crochet-tote-chocolate-brown.png",
+  Black: "/images/dahlia-crochet-tote-black.png",
+  "Dusty Rose": "/images/dahlia-crochet-tote-dusty-rose.png",
+  "Sage Green": "/images/dahlia-crochet-tote-sage-green.png",
+  Lavender: "/images/dahlia-crochet-tote-lavender.png",
+  Beige: "/images/dahlia-crochet-tote-beige.png",
+};
 const colorPalettes = {
   bouquets: [
     "Blush Pink",
@@ -127,6 +146,7 @@ function ProductDetails() {
           `${API_BASE_URL}/products/${encodeURIComponent(id)}`,
           { signal: controller.signal },
         );
+
         const data = await response.json();
 
         if (!response.ok) {
@@ -143,6 +163,7 @@ function ProductDetails() {
         setErrorMessage(
           error.message || "Unable to load this handmade creation.",
         );
+
         setLoadState(error.status === 404 ? "notFound" : "error");
       }
     };
@@ -180,12 +201,14 @@ function ProductDetails() {
       <main className="product-details-feedback" role="alert">
         <h2>We couldn't load this creation.</h2>
         <p>{errorMessage}</p>
+
         <button
           type="button"
           onClick={() => setRetryCount((count) => count + 1)}
         >
           Try again
         </button>
+
         <Link to="/shop">Return to Shop</Link>
       </main>
     );
@@ -196,6 +219,7 @@ function ProductDetails() {
 
 function ProductDetailsContent({ product }) {
   const colors = colorPalettes[product.collection] || ["Original"];
+
   const [quantity, setQuantity] = useState(1);
   const [selectedColor, setSelectedColor] = useState(colors[0]);
   const [added, setAdded] = useState(false);
@@ -203,6 +227,16 @@ function ProductDetailsContent({ product }) {
   const [giftDetails, setGiftDetails] = useState(initialGiftDetails);
 
   const stock = Number(product.stock || 0);
+
+  // USE THE SELECTED COLOUR'S IMAGE FOR BOUQUETS
+  // Other product categories continue using their original image.
+  const selectedImage =
+    product.collection === "bouquets"
+      ? bouquetColorImages[selectedColor] || product.image
+      : product.collection === "bags" &&
+          product.name.toLowerCase().includes("dahlia")
+        ? dahliaToteColorImages[selectedColor] || product.image
+      : product.image;
 
   const discount =
     product.oldPrice > product.price && product.oldPrice > 0
@@ -252,11 +286,15 @@ function ProductDetailsContent({ product }) {
 
     const newItem = {
       ...product,
-      image: product.image,
+
+      // SAVE THE SELECTED COLOUR IMAGE IN THE CART
+      image: selectedImage,
+
       quantity,
       color: selectedColor,
 
       recipientName: isGift ? giftDetails.recipientName.trim() : "",
+
       giftOccasion: isGift ? giftDetails.giftOccasion : "",
       giftMessage: isGift ? giftDetails.giftMessage.trim() : "",
       greetingCard: isGift ? giftDetails.greetingCard : "",
@@ -312,6 +350,7 @@ function ProductDetailsContent({ product }) {
     localStorage.setItem("TheCozyStitchCart", JSON.stringify(updatedCart));
 
     setAdded(true);
+
     window.dispatchEvent(new Event("TheCozyStitchCartUpdated"));
   };
 
@@ -331,11 +370,11 @@ function ProductDetailsContent({ product }) {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8 }}
         >
-          {product.image ? (
+          {selectedImage ? (
             <AnimatePresence mode="wait">
               <motion.img
                 key={`${product.id}-${selectedColor}`}
-                src={product.image}
+                src={selectedImage}
                 alt={`${product.name} - ${selectedColor}`}
                 initial={{ opacity: 0, scale: 1.04 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -355,6 +394,7 @@ function ProductDetailsContent({ product }) {
           )}
 
           <span className="details-tag">{product.tag}</span>
+
           <span className="selected-image-color">{selectedColor}</span>
         </motion.div>
 
@@ -374,6 +414,7 @@ function ProductDetailsContent({ product }) {
 
           <div className="details-pricing">
             <span>{formatPrice(product.price)}</span>
+
             {discount > 0 && (
               <>
                 <del>{formatPrice(product.oldPrice)}</del>
@@ -383,7 +424,9 @@ function ProductDetailsContent({ product }) {
           </div>
 
           <p
-            className={`details-stock ${stock > 0 ? "in-stock" : "out-of-stock"}`}
+            className={`details-stock ${
+              stock > 0 ? "in-stock" : "out-of-stock"
+            }`}
           >
             {stock > 0 ? `${stock} available` : "Currently out of stock"}
           </p>
@@ -615,6 +658,7 @@ function ProductDetailsContent({ product }) {
             disabled={stock <= 0}
           >
             <ShoppingBag size={18} />
+
             {stock <= 0
               ? "OUT OF STOCK"
               : added

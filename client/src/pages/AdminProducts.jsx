@@ -463,7 +463,7 @@ function AdminProducts() {
 
   return (
     <div className="admin-products-layout">
-     <aside className="admin-sidebar">
+      <aside className="admin-sidebar">
         <Link to="/admin" className="admin-brand">
           <span className="admin-brand-icon">
             <Heart size={23} />
@@ -496,7 +496,11 @@ function AdminProducts() {
             <Boxes size={18} />
             <span>Inventory</span>
           </Link>
-
+          
+          <Link to="/admin/custom-orders">
+            <Package size={18} />
+            <span>Custom Orders </span>
+          </Link>
         </nav>
 
         <div className="admin-sidebar-promo">

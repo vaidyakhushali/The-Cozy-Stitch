@@ -194,7 +194,9 @@ function AdminInventory() {
   };
 
   const getImage = (product) =>
-    getImageUrl(product.image || product.image_url || product.product_image || "");
+    getImageUrl(
+      product.image || product.image_url || product.product_image || "",
+    );
 
   return (
     <motion.main
@@ -218,7 +220,7 @@ function AdminInventory() {
         <div className="admin-sidebar-label">WORKSPACE</div>
 
         <nav className="admin-sidebar-nav">
-          <Link to="/admin" >
+          <Link to="/admin">
             <LayoutDashboard size={18} />
             <span>Overview</span>
           </Link>
@@ -238,7 +240,10 @@ function AdminInventory() {
             <span>Inventory</span>
           </Link>
 
-          
+          <Link to="/admin/custom-orders">
+            <Package size={18} />
+            <span>Custom Orders </span>
+          </Link>
         </nav>
 
         <div className="admin-sidebar-promo">

@@ -869,6 +869,10 @@ function AdminDashboard() {
             <Boxes size={18} />
             <span>Inventory</span>
           </Link>
+          <Link to="/admin/custom-orders">
+            <Package size={18} />
+            <span>Custom Orders</span>
+          </Link>
         </nav>
 
         <div className="admin-sidebar-promo">

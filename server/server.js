@@ -3,10 +3,10 @@ const cors = require("cors");
 const http = require("http");
 const { Server } = require("socket.io");
 const jwt = require("jsonwebtoken");
+
 require("dotenv").config();
 
 const { connectDB } = require("./config/db");
-
 const app = express();
 const path = require("path");
 
@@ -99,6 +99,8 @@ const paymentWebhookRoutes = require("./routes/paymentWebhookRoutes");
 const newsletterRoutes = require("./routes/newsletterRoutes");
 const wishlistRoutes = require("./routes/wishlistRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
+const customOrderRoutes = require("./routes/customOrderRoutes");
+
 
 //*Webhook must come BEFORE express.json()
 app.use("/api/payments/webhook", paymentWebhookRoutes);
@@ -115,6 +117,7 @@ app.use("/api/payments", paymentRoutes);
 app.use("/api/newsletter", newsletterRoutes);
 app.use("/api/wishlist", wishlistRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/custom-orders", customOrderRoutes);
 
 //*HOME ROUTE
 app.get("/", (req, res) => {

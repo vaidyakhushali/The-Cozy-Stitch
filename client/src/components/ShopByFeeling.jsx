@@ -69,7 +69,7 @@ function ShopByFeeling() {
                 </h2>
 
                 <p>
-                    From tiny everyday charms to thoughtful handmade treasures.
+                    From tiny everyday charms to thoughtful handmade treasures. 
                     <br />
                     Find something that feels like you.
                 </p>

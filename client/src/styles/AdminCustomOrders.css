@@ -1,0 +1,548 @@
+/* =========================================
+   THE COZY STITCH — ADMIN CUSTOM ORDERS
+========================================= */
+
+.admin-custom-page {
+    min-height: 100vh;
+    padding: 35px;
+    background: #100d0f;
+    color: #f5eeee;
+}
+
+.admin-custom-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.admin-custom-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #d99aa2;
+    text-decoration: none;
+    font-size: 13px;
+    margin-bottom: 25px;
+    transition: 0.2s ease;
+}
+
+.admin-custom-back:hover {
+    color: #fff;
+}
+
+.admin-custom-eyebrow {
+    color: #bd858e;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    font-weight: 700;
+    margin: 0 0 10px;
+}
+
+.admin-custom-header h1 {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(30px, 4vw, 43px);
+    font-weight: 500;
+    margin: 0;
+}
+
+.admin-custom-subtitle {
+    color: #a99ba0;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+.admin-custom-refresh {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 18px;
+    background: #24171d;
+    border: 1px solid #53313d;
+    border-radius: 8px;
+    color: #e7b3bb;
+    cursor: pointer;
+    font-size: 13px;
+    transition: 0.25s ease;
+}
+
+.admin-custom-refresh:hover {
+    background: #42232e;
+}
+
+.admin-custom-refresh:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.admin-custom-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 28px;
+}
+
+.admin-custom-stat {
+    padding: 23px;
+    background: linear-gradient(145deg, #21171c, #171114);
+    border: 1px solid #38252d;
+    border-radius: 12px;
+}
+
+.admin-custom-stat span {
+    display: block;
+    color: #ad9ba1;
+    font-size: 12px;
+    margin-bottom: 13px;
+}
+
+.admin-custom-stat strong {
+    display: block;
+    color: #e6aab4;
+    font-size: 29px;
+    font-weight: 600;
+}
+
+.admin-custom-toolbar {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 15px;
+}
+
+.admin-custom-search {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 15px;
+    min-height: 46px;
+    background: #1b1418;
+    border: 1px solid #39262e;
+    border-radius: 8px;
+    color: #c98c98;
+}
+
+.admin-custom-search input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #f5eeee;
+    font-size: 13px;
+}
+
+.admin-custom-search input::placeholder {
+    color: #806f75;
+}
+
+.admin-custom-toolbar select,
+.admin-custom-update select {
+    min-width: 170px;
+    padding: 12px 14px;
+    background: #1b1418;
+    border: 1px solid #49303a;
+    border-radius: 8px;
+    color: #f0dfe3;
+    outline: none;
+    cursor: pointer;
+}
+
+.admin-custom-toolbar select option,
+.admin-custom-update select option {
+    background: #1b1418;
+    color: #fff;
+}
+
+.admin-custom-results {
+    color: #96868c;
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+.admin-custom-list {
+    display: grid;
+    gap: 20px;
+}
+
+.admin-custom-card {
+    padding: 25px;
+    background: #191316;
+    border: 1px solid #38262e;
+    border-radius: 13px;
+    transition: border-color 0.25s ease;
+}
+
+.admin-custom-card:hover {
+    border-color: #704451;
+}
+
+.admin-custom-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #33232a;
+}
+
+.admin-custom-order-id {
+    color: #bd858e;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.admin-custom-card-top h3 {
+    margin: 8px 0 0;
+    font-size: 20px;
+    font-weight: 500;
+    color: #f3dfe3;
+}
+
+.admin-custom-status {
+    padding: 7px 13px;
+    border-radius: 30px;
+    background: #30252a;
+    color: #e7c2c9;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.admin-custom-status.pending {
+    background: #3a2e20;
+    color: #e8c58c;
+}
+
+.admin-custom-status.accepted,
+.admin-custom-status.completed {
+    background: #20372c;
+    color: #a9d8b6;
+}
+
+.admin-custom-status.rejected,
+.admin-custom-status.cancelled {
+    background: #402329;
+    color: #e9a3ac;
+}
+
+.admin-custom-status.in-progress {
+    background: #242f45;
+    color: #a9c7ef;
+}
+
+.admin-custom-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 25px;
+    padding: 22px 0;
+}
+
+.admin-custom-details>div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #c3b2b8;
+    font-size: 12px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.admin-custom-details svg {
+    flex-shrink: 0;
+    color: #c78c98;
+}
+
+.admin-custom-description {
+    padding: 18px;
+    background: #21181d;
+    border: 1px solid #38272e;
+    border-radius: 9px;
+    margin-bottom: 20px;
+}
+
+.admin-custom-description h4,
+.admin-custom-reference h4,
+.admin-custom-update h4 {
+    margin: 0 0 12px;
+    color: #e1a8b1;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-custom-description p {
+    color: #c7b8bd;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 0;
+}
+
+.admin-custom-reference {
+    margin-bottom: 22px;
+}
+
+.admin-custom-reference h4 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-custom-reference a {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #dca4ad;
+    font-size: 11px;
+    text-decoration: none;
+}
+
+.admin-custom-reference img {
+    width: 125px;
+    height: 125px;
+    object-fit: cover;
+    border-radius: 9px;
+    border: 1px solid #68414d;
+}
+
+.admin-custom-update {
+    padding-top: 20px;
+    border-top: 1px solid #38262e;
+}
+
+.admin-custom-update label {
+    display: block;
+    color: #b9a8ae;
+    font-size: 11px;
+    margin: 15px 0 8px;
+}
+
+.admin-custom-update select,
+.admin-custom-update textarea {
+    width: 100%;
+    max-width: 450px;
+    display: block;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.admin-custom-update textarea {
+    padding: 13px;
+    background: #21181d;
+    border: 1px solid #49303a;
+    border-radius: 8px;
+    color: #f5eeee;
+    outline: none;
+    resize: vertical;
+}
+
+.admin-custom-update textarea:focus,
+.admin-custom-update select:focus {
+    border-color: #c58b96;
+}
+
+.admin-custom-update textarea::placeholder {
+    color: #806f75;
+}
+
+.admin-custom-update button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 17px;
+    padding: 12px 22px;
+    background: #874b5a;
+    border: 1px solid #a76b79;
+    border-radius: 7px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.admin-custom-update button:hover:not(:disabled) {
+    background: #a45d6d;
+}
+
+.admin-custom-update button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.admin-custom-empty,
+.admin-custom-loading {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    min-height: 280px;
+    padding: 30px;
+    background: #191316;
+    border: 1px solid #38262e;
+    border-radius: 12px;
+    color: #c98c98;
+}
+
+.admin-custom-empty h3 {
+    color: #f0dfe3;
+    font-size: 18px;
+    margin: 17px 0 7px;
+}
+
+.admin-custom-empty p,
+.admin-custom-loading p {
+    color: #9c8b91;
+    font-size: 13px;
+}
+
+.admin-custom-message {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.admin-custom-message.success {
+    background: #1c3026;
+    border: 1px solid #345b43;
+    color: #a8d6b5;
+}
+
+.admin-custom-message.error {
+    background: #3b2026;
+    border: 1px solid #70404a;
+    color: #efabb3;
+}
+
+.spin {
+    animation: admin-custom-spin 1s linear infinite;
+}
+
+@keyframes admin-custom-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 900px) {
+    .admin-custom-page {
+        padding: 25px;
+    }
+
+    .admin-custom-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+    .admin-custom-page {
+        padding: 22px 14px 100px;
+    }
+
+    .admin-custom-header {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .admin-custom-header h1 {
+        font-size: 31px;
+    }
+
+    .admin-custom-subtitle {
+        line-height: 1.6;
+    }
+
+    .admin-custom-refresh {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .admin-custom-stats {
+        gap: 10px;
+        margin-bottom: 22px;
+    }
+
+    .admin-custom-stat {
+        padding: 16px;
+    }
+
+    .admin-custom-stat span {
+        font-size: 11px;
+    }
+
+    .admin-custom-stat strong {
+        font-size: 24px;
+    }
+
+    .admin-custom-toolbar {
+        flex-direction: column;
+    }
+
+    .admin-custom-toolbar select {
+        width: 100%;
+    }
+
+    .admin-custom-search {
+        min-height: 45px;
+    }
+
+    .admin-custom-search input {
+        font-size: 12px;
+        min-width: 0;
+    }
+
+    .admin-custom-card {
+        padding: 17px;
+    }
+
+    .admin-custom-card-top {
+        align-items: flex-start;
+    }
+
+    .admin-custom-card-top h3 {
+        font-size: 17px;
+    }
+
+    .admin-custom-status {
+        font-size: 10px;
+        padding: 6px 9px;
+    }
+
+    .admin-custom-details {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 18px 0;
+    }
+
+    .admin-custom-description {
+        padding: 14px;
+    }
+
+    .admin-custom-update select,
+    .admin-custom-update textarea {
+        max-width: none;
+    }
+
+    .admin-custom-update button {
+        width: 100%;
+    }
+
+    .admin-custom-reference img {
+        width: 110px;
+        height: 110px;
+    }
+}

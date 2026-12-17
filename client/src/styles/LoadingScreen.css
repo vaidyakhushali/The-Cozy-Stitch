@@ -1,0 +1,92 @@
+
+/* =========================================
+   THE COZY STITCH — LOADING SCREEN
+========================================= */
+
+.cozy-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(91, 42, 57, 0.2),
+      transparent 55%
+    ),
+    #100d0f;
+  overflow: hidden;
+}
+
+.cozy-loader-content {
+  width: min(340px, 85%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.cozy-loader-icon {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 25px;
+  border: 1px solid rgba(217, 154, 162, 0.45);
+  border-radius: 50%;
+  color: #d99aa2;
+  font-size: 34px;
+}
+
+.cozy-loader-content h1 {
+  margin: 0;
+  color: #e8c5cb;
+  font-family: "Playfair Display", serif;
+  font-size: 25px;
+  font-weight: 500;
+  letter-spacing: 3px;
+}
+
+.cozy-loader-content p {
+  margin: 12px 0 30px;
+  color: #b99ba2;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.cozy-loader-track {
+  width: 190px;
+  height: 2px;
+  overflow: hidden;
+  background: #39232b;
+  border-radius: 20px;
+}
+
+.cozy-loader-bar {
+  width: 45%;
+  height: 100%;
+  background: #d99aa2;
+  box-shadow: 0 0 12px rgba(217, 154, 162, 0.6);
+}
+
+.cozy-loader-caption {
+  margin-top: 18px;
+  color: #d99aa2;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .cozy-loader-content h1 {
+    font-size: 21px;
+    letter-spacing: 2px;
+  }
+
+  .cozy-loader-content p {
+    font-size: 11px;
+  }
+}

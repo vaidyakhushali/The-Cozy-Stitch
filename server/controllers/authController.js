@@ -1,12 +1,15 @@
 const { db } = require("../config/db");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const sendEmail = require("../utils/emailService");
 
 //* LOGIN SECURITY SETTINGS
 const MAX_LOGIN_ATTEMPTS = 3;
 const LOCK_DURATION_MINUTES = 5;
 
 //* REGISTER NEW USER
+
+// REGISTER NEW USER
 exports.register = async (req, res) => {
   try {
     const { name, email, password } = req.body || {};
@@ -61,12 +64,146 @@ exports.register = async (req, res) => {
 
     const [result] = await db.query(
       `INSERT INTO users (name, email, password)
-             VALUES (?, ?, ?)`,
+       VALUES (?, ?, ?)`,
       [cleanName, cleanEmail, hashedPassword],
     );
 
+    // SEND WELCOME EMAIL AFTER SUCCESSFUL REGISTRATION
+    try {
+      const frontendUrl = (
+        process.env.FRONTEND_URL || "http://localhost:5173"
+      ).replace(/\/+$/, "");
+
+      // Escape user name before inserting it into HTML
+      const safeName = cleanName.replace(/[&<>"']/g, (char) => {
+        const entities = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        };
+
+        return entities[char];
+      });
+
+      await sendEmail({
+        to: cleanEmail,
+        subject: "Welcome to The Cozy Stitch! 💗",
+        textContent: `Hello ${cleanName},
+
+Welcome to The Cozy Stitch!
+
+We're so happy to have you here.
+
+Discover thoughtfully handmade crochet creations, made with love and care.
+
+Explore our collection:
+${frontendUrl}
+
+Thank you for joining our little handmade community.
+
+With love,
+The Cozy Stitch Team`,
+
+        htmlContent: `
+          <div style="
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 35px 25px;
+            background: #fffafa;
+            color: #2b2024;
+            border: 1px solid #f0dce0;
+            border-radius: 12px;
+            text-align: center;
+          ">
+
+            <h1 style="
+              color: #a66b70;
+              font-size: 26px;
+              letter-spacing: 2px;
+              margin-bottom: 25px;
+            ">
+              THE COZY STITCH
+            </h1>
+
+            <div style="
+              width: 55px;
+              height: 2px;
+              background: #d99aa2;
+              margin: 0 auto 25px;
+            "></div>
+
+            <h2 style="
+              color: #a66b70;
+              font-size: 25px;
+            ">
+              Welcome to our little world! 💗
+            </h2>
+
+            <p style="font-size: 16px; line-height: 1.8;">
+              Hello <strong>${safeName}</strong>,
+            </p>
+
+            <p style="font-size: 15px; line-height: 1.8; color: #66565b;">
+              We're so happy to have you as part of
+              <strong>The Cozy Stitch</strong> family!
+            </p>
+
+            <p style="font-size: 15px; line-height: 1.8; color: #66565b;">
+              Discover thoughtfully handmade crochet creations,
+              each made with love, care and a little extra warmth.
+            </p>
+
+            <a href="${frontendUrl}"
+               style="
+                 display: inline-block;
+                 margin: 25px 0;
+                 padding: 14px 32px;
+                 background: #a66b70;
+                 color: #ffffff;
+                 text-decoration: none;
+                 border-radius: 6px;
+                 font-size: 14px;
+                 letter-spacing: 1px;
+                 font-weight: bold;
+               ">
+              EXPLORE OUR COLLECTION
+            </a>
+
+            <p style="
+              font-size: 14px;
+              line-height: 1.8;
+              color: #8a747b;
+              margin-top: 25px;
+            ">
+              Thank you for supporting handmade creations.
+              We can't wait to share something special with you!
+            </p>
+
+            <p style="
+              color: #a66b70;
+              font-size: 15px;
+              font-weight: bold;
+              margin-top: 25px;
+            ">
+              With love,<br />
+              The Cozy Stitch Team
+            </p>
+
+          </div>
+        `,
+      });
+
+      console.log(`Welcome email sent to ${cleanEmail}`);
+    } catch (emailError) {
+      // Email failure should not undo successful registration
+      console.error("Welcome email failed:", emailError.message);
+    }
+
     return res.status(201).json({
-      message: "Registration successful.",
+      message: "Registration successful. Welcome to The Cozy Stitch!",
       userId: result.insertId,
     });
   } catch (error) {
@@ -86,7 +223,7 @@ exports.register = async (req, res) => {
 
 //**==========================================
 //**LOGIN USER WITH ATTEMPT LIMIT
-//**==========================================      
+//**==========================================
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body || {};
