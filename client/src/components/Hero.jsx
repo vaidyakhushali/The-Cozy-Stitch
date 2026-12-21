@@ -1,11 +1,10 @@
-
 import {
   motion,
   useReducedMotion,
   useScroll,
   useTransform,
 } from "framer-motion";
-import { ArrowRight, MoveDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useRef } from "react";
 import "../styles/Hero.css";
@@ -71,9 +70,7 @@ function Hero() {
       <motion.div
         className="hero-background"
         initial={
-          prefersReducedMotion
-            ? false
-            : { clipPath: "inset(0 0 100% 0)" }
+          prefersReducedMotion ? false : { clipPath: "inset(0 0 100% 0)" }
         }
         animate={{ clipPath: "inset(0 0 0% 0)" }}
         transition={{
@@ -86,11 +83,7 @@ function Hero() {
 
         <motion.div
           className="hero-background-image"
-          animate={
-            prefersReducedMotion
-              ? { scale: 1 }
-              : { scale: [1, 1.08] }
-          }
+          animate={prefersReducedMotion ? { scale: 1 } : { scale: [1, 1.08] }}
           transition={{
             duration: prefersReducedMotion ? 0 : 24,
             repeat: prefersReducedMotion ? 0 : Infinity,
@@ -223,8 +216,7 @@ function Hero() {
             delay: prefersReducedMotion ? 0 : 1.8,
             ease: smoothEase,
           }}
-        >
-        </motion.div>
+        ></motion.div>
       </motion.section>
 
       {/* BOTTOM DETAILS */}
@@ -259,27 +251,7 @@ function Hero() {
         </Link>
       </motion.footer>
 
-      {/* SCROLL INDICATOR */}
-
-      <motion.div
-        className="hero-scroll-indicator"
-        initial={prefersReducedMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: prefersReducedMotion ? 0 : 2.3 }}
-      >
-        <span>SCROLL TO EXPLORE</span>
-
-        <motion.div
-          animate={{ y: [0, 9, 0] }}
-          transition={{
-            duration: 1.5,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        >
-          <MoveDown size={15} />
-        </motion.div>
-      </motion.div>
+      
     </main>
   );
 }

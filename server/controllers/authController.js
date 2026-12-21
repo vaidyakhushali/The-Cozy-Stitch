@@ -9,7 +9,6 @@ const LOCK_DURATION_MINUTES = 5;
 
 //* REGISTER NEW USER
 
-// REGISTER NEW USER
 exports.register = async (req, res) => {
   try {
     const { name, email, password } = req.body || {};
