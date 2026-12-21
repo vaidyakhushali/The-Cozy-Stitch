@@ -110,7 +110,7 @@ function Cart() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          Your Shopping Bag<span>.</span>
+          Your Shopping Bag
         </motion.h1>
 
         <motion.p

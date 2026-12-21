@@ -735,7 +735,7 @@ function Navbar() {
                       className="mobile-link"
                       onClick={closeMenu}
                     >
-                      <ShoppingBag size={17} />
+                      
                       Custom Orders
                     </Link>
 
@@ -756,7 +756,7 @@ function Navbar() {
                 className="mobile-link navbar-mobile-logout"
                 onClick={handleLogout}
               >
-                <LogOut size={17} />
+               
                 Logout
               </button>
             )}

@@ -345,7 +345,7 @@
     padding: 16px 0;
     color: var(--nav-text);
     font-family: "Playfair Display", serif;
-    font-size: clamp(24px, 6vw, 42px);
+    font-size: clamp(24px, 6vw, 22px);
     letter-spacing: 0.4px;
     animation: mobileMenuLinkIn 0.45s both;
 }
