@@ -67,13 +67,13 @@ exports.register = async (req, res) => {
       [cleanName, cleanEmail, hashedPassword],
     );
 
-    // SEND WELCOME EMAIL AFTER SUCCESSFUL REGISTRATION
+    //*SEND WELCOME EMAIL AFTER SUCCESSFUL REGISTRATION
     try {
       const frontendUrl = (
         process.env.FRONTEND_URL || "http://localhost:5173"
       ).replace(/\/+$/, "");
 
-      // Escape user name before inserting it into HTML
+      //*Escape user name before inserting it into HTML
       const safeName = cleanName.replace(/[&<>"']/g, (char) => {
         const entities = {
           "&": "&amp;",
@@ -197,7 +197,7 @@ The Cozy Stitch Team`,
 
       console.log(`Welcome email sent to ${cleanEmail}`);
     } catch (emailError) {
-      // Email failure should not undo successful registration
+      //*Email failure should not undo successful registration
       console.error("Welcome email failed:", emailError.message);
     }
 

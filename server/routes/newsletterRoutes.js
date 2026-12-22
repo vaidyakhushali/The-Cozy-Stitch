@@ -4,7 +4,7 @@ const crypto = require("crypto");
 
 const { db } = require("../config/db");
 
-//**Send coupon email through Brevo
+//* Send coupon email through Brevo
 async function sendCouponEmail(email, couponCode) {
   const apiKey = process.env.BREVO_API_KEY;
   const senderEmail = process.env.BREVO_SENDER_EMAIL;
@@ -120,7 +120,7 @@ The Cozy Stitch Team
   return true;
 }
 
-//**POST: Subscribe to newsletter
+//* POST: Subscribe to newsletter
 router.post("/subscribe", async (req, res) => {
   try {
     const { email } = req.body;

@@ -11,7 +11,7 @@ const {
 const authMiddleware = require("../middlewares/authMiddleware");
 const uploadCustomOrderImage = require("../middlewares/customOrderUploadMiddleware");
 
-// ADMIN-ONLY MIDDLEWARE
+//*ADMIN-ONLY MIDDLEWARE
 const adminMiddleware = (req, res, next) => {
   if (!req.user || req.user.role !== "admin") {
     return res.status(403).json({
@@ -22,11 +22,11 @@ const adminMiddleware = (req, res, next) => {
   next();
 };
 
-// PUBLIC: SUBMIT CUSTOM ORDER
+//*PUBLIC: SUBMIT CUSTOM ORDER
 router.post(
   "/",
   (req, res, next) => {
-    // Allow guest submissions and optionally authenticate logged-in users.
+    //*Allow guest submissions and optionally authenticate logged-in users.
     const authHeader = req.headers.authorization;
 
     if (authHeader) {
@@ -39,13 +39,13 @@ router.post(
   createCustomOrder,
 );
 
-// CUSTOMER: GET OWN CUSTOM ORDERS
+//*CUSTOMER: GET OWN CUSTOM ORDERS
 router.get("/my-orders", authMiddleware, getMyCustomOrders);
 
-// ADMIN: GET ALL CUSTOM ORDERS
+//*ADMIN: GET ALL CUSTOM ORDERS
 router.get("/", authMiddleware, adminMiddleware, getAllCustomOrders);
 
-// ADMIN: UPDATE CUSTOM ORDER
+//*ADMIN: UPDATE CUSTOM ORDER
 router.patch("/:id", authMiddleware, adminMiddleware, updateCustomOrderStatus);
 
 module.exports = router;

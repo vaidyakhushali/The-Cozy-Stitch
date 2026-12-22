@@ -150,7 +150,7 @@ exports.resetPassword = async (req, res) => {
 
     const reset = resets[0];
 
-    // Get the user's current hashed password
+    //*Get the user's current hashed password
     const [userRows] = await connection.query(
       "SELECT password, email FROM users WHERE id = ?",
       [reset.user_id],
@@ -166,7 +166,7 @@ exports.resetPassword = async (req, res) => {
 
     const currentHashedPassword = userRows[0].password;
 
-    // Check whether the new password is the same as the current password
+    //*Check whether the new password is the same as the current password
     const isSamePassword = await bcrypt.compare(
       password,
       currentHashedPassword,
@@ -187,8 +187,8 @@ exports.resetPassword = async (req, res) => {
       hashedPassword,
       reset.user_id,
     ]);
-    //**CLEAR PREVIOUS LOGIN LOCKOUTS AFTER PASSWORD RESET
-    // Clear previous login lockouts after password reset
+
+    //*Clear previous login lockouts after password reset
     await connection.query("DELETE FROM login_attempts WHERE email = ?", [
       userRows[0].email,
     ]);
@@ -202,7 +202,7 @@ exports.resetPassword = async (req, res) => {
       [reset.id],
     );
 
-    //** Invalidate any other outstanding reset links for this user.
+    //* Invalidate any other outstanding reset links for this user.
     await connection.query(
       "UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL",
       [reset.user_id],

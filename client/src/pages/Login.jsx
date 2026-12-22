@@ -149,10 +149,7 @@ function Login() {
         />
 
         <div className="forgot-password-row">
-          <Link
-            to="/forgot-password"
-            onClick={() => console.log("Forgot Password clicked")}
-          >
+          <Link to="/forgot-password">
             Forgot Password?
           </Link>
         </div>

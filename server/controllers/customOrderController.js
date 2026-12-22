@@ -2,7 +2,7 @@ const { db } = require("../config/db");
 const fs = require("fs");
 const path = require("path");
 
-// ALLOWED PRODUCT TYPES
+//*ALLOWED PRODUCT TYPES
 const allowedProductTypes = [
   "Bouquet",
   "Bag",
@@ -12,7 +12,7 @@ const allowedProductTypes = [
   "Accessories",
 ];
 
-// CREATE CUSTOM ORDER REQUEST
+//*CREATE CUSTOM ORDER REQUEST
 const createCustomOrder = async (req, res) => {
   try {
     const {
@@ -27,7 +27,7 @@ const createCustomOrder = async (req, res) => {
       required_delivery_date,
     } = req.body;
 
-    // VALIDATION
+    //*VALIDATION
     if (
       !full_name?.trim() ||
       !email?.trim() ||
@@ -119,7 +119,7 @@ const createCustomOrder = async (req, res) => {
       ],
     );
 
-    // NOTIFY CONNECTED ADMINS IF YOUR ADMIN CLIENT JOINS THIS ROOM
+    //*NOTIFY CONNECTED ADMINS IF YOUR ADMIN CLIENT JOINS THIS ROOM
     const io = req.app.get("io");
 
     if (io) {
@@ -158,7 +158,7 @@ const createCustomOrder = async (req, res) => {
   }
 };
 
-// GET LOGGED-IN CUSTOMER'S REQUESTS
+//*GET LOGGED-IN CUSTOMER'S REQUESTS
 const getMyCustomOrders = async (req, res) => {
   try {
     const [orders] = await db.execute(
@@ -178,7 +178,7 @@ const getMyCustomOrders = async (req, res) => {
   }
 };
 
-// ADMIN: GET ALL CUSTOM ORDERS
+//*ADMIN: GET ALL CUSTOM ORDERS
 const getAllCustomOrders = async (req, res) => {
   try {
     const [orders] = await db.execute(
@@ -196,7 +196,7 @@ const getAllCustomOrders = async (req, res) => {
   }
 };
 
-// ADMIN: UPDATE CUSTOM ORDER STATUS
+//*ADMIN: UPDATE CUSTOM ORDER STATUS
 const updateCustomOrderStatus = async (req, res) => {
   try {
     const { id } = req.params;

@@ -16,7 +16,7 @@ import { API_BASE_URL } from "../config/api";
 import { normalizeProduct } from "../utils/products";
 import "../styles/ProductDetails.css";
 
-// COLOUR-SPECIFIC BOUQUET IMAGES
+//*COLOUR-SPECIFIC BOUQUET IMAGES
 const bouquetColorImages = {
   "Blush Pink": "/images/bouquet-blush-pink.png",
   "Baby Pink": "/images/bouquet-baby-pink.png",
@@ -228,8 +228,8 @@ function ProductDetailsContent({ product }) {
 
   const stock = Number(product.stock || 0);
 
-  // USE THE SELECTED COLOUR'S IMAGE FOR BOUQUETS
-  // Other product categories continue using their original image.
+  //*USE THE SELECTED COLOUR'S IMAGE FOR BOUQUETS
+  //*Other product categories continue using their original image.
   const selectedImage =
     product.collection === "bouquets"
       ? bouquetColorImages[selectedColor] || product.image
@@ -287,7 +287,7 @@ function ProductDetailsContent({ product }) {
     const newItem = {
       ...product,
 
-      // SAVE THE SELECTED COLOUR IMAGE IN THE CART
+      //*SAVE THE SELECTED COLOUR IMAGE IN THE CART
       image: selectedImage,
 
       quantity,

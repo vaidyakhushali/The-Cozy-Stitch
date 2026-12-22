@@ -2,7 +2,7 @@ const jwt = require("jsonwebtoken");
 
 const authMiddleware = (req, res, next) => {
   try {
-    //**CHECK JWT SECRET
+    //*  JWT SECRET
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is missing from environment variables.");
 
@@ -11,7 +11,7 @@ const authMiddleware = (req, res, next) => {
       });
     }
 
-    //**GET AUTHORIZATION HEADER
+    //* GET AUTHORIZATION HEADER
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -20,7 +20,7 @@ const authMiddleware = (req, res, next) => {
       });
     }
 
-    //**EXTRACT TOKEN
+    //* EXTRACT TOKEN
     const token = authHeader.split(" ")[1];
 
     if (!token) {
@@ -29,10 +29,10 @@ const authMiddleware = (req, res, next) => {
       });
     }
 
-    //**VERIFY TOKEN
+    //* VERIFY TOKEN
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    //**VALIDATE TOKEN PAYLOAD
+    //* VALIDATE TOKEN PAYLOAD
     if (
       !decoded.id ||
       !["admin", "customer"].includes(String(decoded.role).toLowerCase())
@@ -42,7 +42,7 @@ const authMiddleware = (req, res, next) => {
       });
     }
 
-    //**ATTACH USER DETAILS TO REQUEST
+    //* ATTACH USER DETAILS TO REQUEST
     req.user = {
       id: decoded.id,
       role: String(decoded.role).toLowerCase(),

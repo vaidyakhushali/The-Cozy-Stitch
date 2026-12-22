@@ -13,7 +13,7 @@ import {
 import { API_BASE_URL } from "../config/api";
 import "../styles/CustomOrders.css";
 
-const WHATSAPP_NUMBER = ""; // Add business number with country code later.
+const WHATSAPP_NUMBER = ""; //*Add business number with country code later.
 
 const productTypes = [
   "Bouquet",

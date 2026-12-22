@@ -3,14 +3,14 @@ const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
 
-// CREATE CUSTOM ORDER UPLOAD DIRECTORY
+//*CREATE CUSTOM ORDER UPLOAD DIRECTORY
 const uploadDirectory = path.join(__dirname, "..", "uploads", "custom-orders");
 
 if (!fs.existsSync(uploadDirectory)) {
   fs.mkdirSync(uploadDirectory, { recursive: true });
 }
 
-// FILE STORAGE CONFIGURATION
+//*FILE STORAGE CONFIGURATION
 const storage = multer.diskStorage({
   destination: (req, file, callback) => {
     callback(null, uploadDirectory);
@@ -27,7 +27,7 @@ const storage = multer.diskStorage({
   },
 });
 
-// ALLOWED IMAGE TYPES
+//*ALLOWED IMAGE TYPES
 const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
 const fileFilter = (req, file, callback) => {
@@ -38,7 +38,7 @@ const fileFilter = (req, file, callback) => {
   callback(new Error("Only JPG, JPEG, PNG and WEBP images are allowed."));
 };
 
-// MULTER CONFIGURATION
+//*MULTER CONFIGURATION
 const upload = multer({
   storage,
   fileFilter,
@@ -47,7 +47,7 @@ const upload = multer({
   },
 });
 
-// UPLOAD ERROR HANDLING
+//*UPLOAD ERROR HANDLING
 const uploadCustomOrderImage = (req, res, next) => {
   upload.single("reference_image")(req, res, (error) => {
     if (error instanceof multer.MulterError) {

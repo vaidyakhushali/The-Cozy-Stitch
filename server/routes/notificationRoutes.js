@@ -9,13 +9,13 @@ const {
   markAllNotificationsRead,
 } = require("../controllers/notificationController");
 
-//**Get logged-in user's notifications
+//* Get logged-in user's notifications
 router.get("/", authMiddleware, getNotifications);
 
-//**Mark all notifications as read
+//* Mark all notifications as read
 router.patch("/read-all", authMiddleware, markAllNotificationsRead);
 
-//**Mark one notification as read
+//* Mark one notification as read
 router.patch("/:id/read", authMiddleware, markNotificationRead);
 
 module.exports = router;
