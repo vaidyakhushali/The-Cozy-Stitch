@@ -1,4 +1,3 @@
-
 .checkout-page {
     min-height: 100vh;
     padding: 0 7%;
@@ -47,7 +46,7 @@
     padding: 75px 0 65px;
 }
 
-.checkout-heading > p:first-child {
+.checkout-heading>p:first-child {
     color: #D99AA2;
     font-size: 10px;
     letter-spacing: 3px;
@@ -64,7 +63,7 @@
     color: #D99AA2;
 }
 
-.checkout-heading > p:last-child {
+.checkout-heading>p:last-child {
     color: #B9A6A8;
     font-size: 13px;
 }
@@ -88,7 +87,7 @@
     margin-bottom: 30px;
 }
 
-.checkout-section-title > span {
+.checkout-section-title>span {
     color: #D99AA2;
     font-family: "Playfair Display", serif;
     font-size: 22px;
@@ -220,7 +219,7 @@
     object-fit: cover;
 }
 
-.checkout-product-image > span {
+.checkout-product-image>span {
     position: absolute;
     top: -8px;
     right: -8px;
@@ -336,7 +335,7 @@
     text-align: center;
 }
 
-.checkout-empty > svg {
+.checkout-empty>svg {
     color: #D99AA2;
 }
 
@@ -426,7 +425,7 @@
 .checkout-page {
     padding: 0 6%;
     background:
-        radial-gradient(ellipse at 15% 35%, rgba(166,107,112,0.055), transparent 45%),
+        radial-gradient(ellipse at 15% 35%, rgba(166, 107, 112, 0.055), transparent 45%),
         #100D0F;
 }
 
@@ -463,7 +462,7 @@
     font-size: 26px;
 }
 
-.checkout-section-title > span {
+.checkout-section-title>span {
     font-size: 24px;
 }
 
@@ -481,7 +480,7 @@
 
 .checkout-field input:focus-visible,
 .checkout-field textarea:focus-visible {
-    box-shadow: 0 0 0 2px rgba(217,154,162,0.10);
+    box-shadow: 0 0 0 2px rgba(217, 154, 162, 0.10);
 }
 
 /* SUMMARY CARD */
@@ -490,7 +489,7 @@
     padding: 32px;
     border-color: #49323B;
     background:
-        linear-gradient(145deg, rgba(217,154,162,0.045), transparent 65%),
+        linear-gradient(145deg, rgba(217, 154, 162, 0.045), transparent 65%),
         #1B1418;
 }
 
@@ -538,7 +537,7 @@
     gap: 7px;
     margin-top: 12px;
     padding: 12px;
-    background: rgba(217,154,162,0.06);
+    background: rgba(217, 154, 162, 0.06);
     border: 1px solid #49323B;
     border-radius: 4px;
 }
@@ -580,7 +579,7 @@
     background: #D99AA2;
     color: #100D0F;
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(166,107,112,0.18);
+    box-shadow: 0 8px 25px rgba(166, 107, 112, 0.18);
 }
 
 .checkout-place-order:disabled {
@@ -593,8 +592,8 @@
     margin: 15px 0;
     padding: 12px;
     color: #F0A0AA;
-    background: rgba(232,139,152,0.08);
-    border: 1px solid rgba(232,139,152,0.2);
+    background: rgba(232, 139, 152, 0.08);
+    border: 1px solid rgba(232, 139, 152, 0.2);
     font-size: 11px;
     line-height: 1.6;
 }
@@ -608,7 +607,7 @@
 
 .checkout-empty {
     background:
-        radial-gradient(ellipse at center, rgba(166,107,112,0.12), transparent 70%),
+        radial-gradient(ellipse at center, rgba(166, 107, 112, 0.12), transparent 70%),
         #100D0F;
 }
 
@@ -739,7 +738,7 @@
     cursor: pointer;
 }
 
-.checkout-payment-option > div {
+.checkout-payment-option>div {
     flex: 1;
     min-width: 0;
 }
@@ -802,89 +801,202 @@
 /* NEWSLETTER COUPON */
 
 .checkout-coupon-field {
-  margin-top: 25px;
+    margin-top: 25px;
 }
 
 .checkout-coupon-field label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
 }
 
 .checkout-coupon-input {
-  display: flex;
-  gap: 10px;
-  width: 100%;
+    display: flex;
+    gap: 10px;
+    width: 100%;
 }
 
 .checkout-coupon-input input {
-  flex: 1;
-  min-width: 0;
+    flex: 1;
+    min-width: 0;
 }
 
 .checkout-apply-coupon,
 .checkout-remove-coupon {
-  border: 1px solid #A66B70;
-  background: #A66B70;
-  color: #fff9f5;
-  padding: 0 18px;
-  cursor: pointer;
-  font-size: 11px;
-  letter-spacing: 1px;
-  font-weight: 600;
-  transition: 0.3s ease;
+    border: 1px solid #A66B70;
+    background: #A66B70;
+    color: #fff9f5;
+    padding: 0 18px;
+    cursor: pointer;
+    font-size: 11px;
+    letter-spacing: 1px;
+    font-weight: 600;
+    transition: 0.3s ease;
 }
 
 .checkout-apply-coupon:hover,
 .checkout-remove-coupon:hover {
-  background: #D99AA2;
-  border-color: #D99AA2;
-  color: #100D0F;
+    background: #D99AA2;
+    border-color: #D99AA2;
+    color: #100D0F;
 }
 
 .checkout-apply-coupon:disabled,
 .checkout-remove-coupon:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .checkout-remove-coupon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
 }
 
 .checkout-coupon-success,
 .checkout-coupon-error {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 12px;
-  font-size: 12px;
-  line-height: 1.5;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.5;
 }
 
 .checkout-coupon-success {
-  color: #78B99A;
+    color: #78B99A;
 }
 
 .checkout-coupon-error {
-  color: #E58A91;
+    color: #E58A91;
 }
 
 .checkout-coupon-discount {
-  color: #78B99A;
+    color: #78B99A;
 }
 
 @media (max-width: 480px) {
-  .checkout-coupon-input {
-    gap: 7px;
-  }
+    .checkout-coupon-input {
+        gap: 7px;
+    }
 
-  .checkout-apply-coupon {
-    padding: 0 12px;
-    font-size: 10px;
-  }
+    .checkout-apply-coupon {
+        padding: 0 12px;
+        font-size: 10px;
+    }
+}
+
+/* =========================================
+   THE COZY STITCH — CUSTOM FIELD VALIDATION
+========================================= */
+
+.checkout-field .input-error {
+    border-color: #c77b83 !important;
+    box-shadow: 0 0 0 2px rgba(199, 123, 131, 0.10);
+    transition: border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.checkout-field-error {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 9px 0 0;
+    padding: 9px 12px;
+    width: fit-content;
+    max-width: 100%;
+    border: 1px solid rgba(199, 123, 131, 0.25);
+    border-radius: 5px;
+    background: rgba(199, 123, 131, 0.09);
+    color: #e6a0a7;
+    font-family: "DM Sans", sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+    animation: checkoutErrorIn 0.25s ease both;
+}
+
+.checkout-field-error svg {
+    flex-shrink: 0;
+    color: #d98b94;
+}
+
+@keyframes checkoutErrorIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 600px) {
+    .checkout-field-error {
+        font-size: 11px;
+        padding: 8px 10px;
+    }
+}
+
+/* =========================================
+   THE COZY STITCH — CUSTOM FIELD VALIDATION
+========================================= */
+
+.checkout-field .input-error {
+    border-color: #c77b83 !important;
+    box-shadow: 0 0 0 2px rgba(199, 123, 131, 0.10);
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.checkout-field-error {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 9px 0 0;
+    padding: 9px 12px;
+    width: fit-content;
+    max-width: 100%;
+    border: 1px solid rgba(199, 123, 131, 0.25);
+    border-radius: 5px;
+    background: rgba(199, 123, 131, 0.09);
+    color: #e6a0a7;
+    font-family: "DM Sans", sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+    animation: checkoutErrorIn 0.25s ease both;
+}
+
+.checkout-field-error svg {
+    flex-shrink: 0;
+    color: #d98b94;
+}
+
+.checkout-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+@keyframes checkoutErrorIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 600px) {
+    .checkout-field-error {
+        font-size: 11px;
+        padding: 8px 10px;
+    }
 }

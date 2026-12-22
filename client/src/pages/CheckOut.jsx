@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   Tag,
   X,
+  AlertCircle,
 } from "lucide-react";
 
 import { API_BASE_URL } from "../config/api";
@@ -26,6 +27,7 @@ const getToday = () => {
   const year = today.getFullYear();
   const month = String(today.getMonth() + 1).padStart(2, "0");
   const day = String(today.getDate()).padStart(2, "0");
+
   return `${year}-${month}-${day}`;
 };
 
@@ -57,6 +59,7 @@ function Checkout() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const [paymentMethod, setPaymentMethod] = useState("stripe");
 
@@ -78,6 +81,10 @@ function Checkout() {
     message: "",
   });
 
+  //*==========================================
+  //* HANDLE INPUT CHANGES
+  //*==========================================
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -86,6 +93,13 @@ function Checkout() {
       [name]: value,
     }));
 
+    if (fieldErrors[name]) {
+      setFieldErrors((previous) => ({
+        ...previous,
+        [name]: "",
+      }));
+    }
+
     if (name === "email") {
       setAppliedCoupon(null);
       setCouponMessage("");
@@ -93,12 +107,91 @@ function Checkout() {
     }
   };
 
+  //*==========================================
+  //* FIELD VALIDATION
+  //*==========================================
+
+  const validateCheckout = () => {
+    const errors = {};
+
+    if (!formData.fullName.trim()) {
+      errors.fullName = "Please enter your full name.";
+    } else if (formData.fullName.trim().length < 2) {
+      errors.fullName = "Name must contain at least 2 characters.";
+    }
+
+    if (!formData.email.trim()) {
+      errors.email = "Please enter your email address.";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      errors.email = "Please enter a valid email address.";
+    }
+
+    if (!formData.phone.trim()) {
+      errors.phone = "Please enter your mobile number.";
+    } else if (!/^[6-9][0-9]{9}$/.test(formData.phone.trim())) {
+      errors.phone = "Please enter a valid 10-digit mobile number.";
+    }
+
+    if (!formData.address.trim()) {
+      errors.address = "Please enter your complete delivery address.";
+    } else if (formData.address.trim().length < 5) {
+      errors.address = "Please enter a more detailed address.";
+    }
+
+    if (!formData.city.trim()) {
+      errors.city = "Please enter your city.";
+    }
+
+    if (!formData.state.trim()) {
+      errors.state = "Please enter your state.";
+    }
+
+    if (!formData.pincode.trim()) {
+      errors.pincode = "Please enter your pincode.";
+    } else if (!/^[0-9]{6}$/.test(formData.pincode.trim())) {
+      errors.pincode = "Please enter a valid 6-digit pincode.";
+    }
+
+    if (!formData.deliveryDate) {
+      errors.deliveryDate = "Please select your preferred delivery date.";
+    } else if (formData.deliveryDate < getToday()) {
+      errors.deliveryDate = "Please select today or a future date.";
+    }
+
+    setFieldErrors(errors);
+
+    return Object.keys(errors).length === 0;
+  };
+
+  //*==========================================
+  //* FIELD ERROR COMPONENT
+  //*==========================================
+
+  const renderFieldError = (field) => {
+    if (!fieldErrors[field]) return null;
+
+    return (
+      <p className="checkout-field-error" role="alert">
+        <AlertCircle size={14} />
+        <span>{fieldErrors[field]}</span>
+      </p>
+    );
+  };
+
+  //*==========================================
+  //* COUPON INPUT
+  //*==========================================
+
   const handleCouponChange = (e) => {
     setCouponCode(e.target.value.toUpperCase());
     setAppliedCoupon(null);
     setCouponMessage("");
     setCouponError("");
   };
+
+  //*==========================================
+  //* PRICE CALCULATIONS
+  //*==========================================
 
   const getUnitPrice = (item) =>
     Number(item.price || 0) + Number(item.giftAddonPrice || 0);
@@ -130,6 +223,10 @@ function Checkout() {
       maximumFractionDigits: 2,
     })}`;
 
+  //*==========================================
+  //* AUTHENTICATION ERROR
+  //*==========================================
+
   const handleAuthError = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("authToken");
@@ -144,7 +241,7 @@ function Checkout() {
   };
 
   //*==========================================
-  //*APPLY NEWSLETTER COUPON
+  //* APPLY NEWSLETTER COUPON
   //*==========================================
 
   const handleApplyCoupon = async () => {
@@ -206,6 +303,7 @@ function Checkout() {
       setCouponMessage(result.message || "Coupon applied successfully!");
     } catch (error) {
       console.error("Coupon validation error:", error);
+
       setCouponError(error.message || "Unable to apply coupon.");
     } finally {
       setIsValidatingCoupon(false);
@@ -213,7 +311,7 @@ function Checkout() {
   };
 
   //*==========================================
-  //*REMOVE APPLIED COUPON
+  //* REMOVE APPLIED COUPON
   //*==========================================
 
   const handleRemoveCoupon = () => {
@@ -224,16 +322,36 @@ function Checkout() {
   };
 
   //*==========================================
-  //*PLACE ORDER
+  //* PLACE ORDER
   //*==========================================
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    setSubmitError("");
+
+    if (!validateCheckout()) {
+      const firstInvalidField = document.querySelector(
+        ".checkout-field .input-error",
+      );
+
+      if (firstInvalidField) {
+        firstInvalidField.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+
+        firstInvalidField.focus({ preventScroll: true });
+      }
+
+      return;
+    }
+
     if (!isLoggedIn) {
       navigate("/login", {
         state: { from: "/checkout" },
       });
+
       return;
     }
 
@@ -249,10 +367,9 @@ function Checkout() {
     }
 
     setIsSubmitting(true);
-    setSubmitError("");
 
     try {
-      //*STEP 1: CREATE ORDER IN MYSQL
+      //* STEP 1: CREATE ORDER IN MYSQL
 
       const orderResponse = await fetch(`${API_BASE_URL}/orders`, {
         method: "POST",
@@ -288,9 +405,7 @@ function Checkout() {
         );
       }
 
-      //*==========================================
-      //*STEP 2: CASH ON DELIVERY
-      //*==========================================
+      //* STEP 2: CASH ON DELIVERY
 
       if (paymentMethod === "cod") {
         navigate(`/order-success?order_id=${orderResult.orderId}&method=cod`, {
@@ -300,9 +415,7 @@ function Checkout() {
         return;
       }
 
-      //*==========================================
-      //*STEP 3: STRIPE ONLINE PAYMENT
-      //*==========================================
+      //* STEP 3: STRIPE ONLINE PAYMENT
 
       const paymentResponse = await fetch(
         `${API_BASE_URL}/payments/create-checkout-session`,
@@ -335,7 +448,7 @@ function Checkout() {
         throw new Error("Stripe did not return a checkout URL.");
       }
 
-      //*STEP 4: REDIRECT TO STRIPE
+      //* STEP 4: REDIRECT TO STRIPE
 
       window.location.assign(paymentResult.url);
     } catch (error) {
@@ -350,7 +463,7 @@ function Checkout() {
   };
 
   //*==========================================
-  //*LOGIN REQUIRED
+  //* LOGIN REQUIRED
   //*==========================================
 
   if (!isLoggedIn) {
@@ -385,7 +498,7 @@ function Checkout() {
   }
 
   //*==========================================
-  //*EMPTY CART
+  //* EMPTY CART
   //*==========================================
 
   if (cart.length === 0) {
@@ -408,7 +521,7 @@ function Checkout() {
   }
 
   //*==========================================
-  //*CHECKOUT PAGE
+  //* CHECKOUT PAGE
   //*==========================================
 
   return (
@@ -446,12 +559,13 @@ function Checkout() {
         </p>
       </section>
 
-      <form className="checkout-layout" onSubmit={handleSubmit}>
+      <form className="checkout-layout" onSubmit={handleSubmit} noValidate>
         <section className="checkout-form-section">
           {/* CONTACT INFORMATION */}
 
           <div className="checkout-section-title">
             <span>01</span>
+
             <div>
               <h2>Contact Information</h2>
               <p>Who should we contact about your order?</p>
@@ -471,8 +585,14 @@ function Checkout() {
                 value={formData.fullName}
                 onChange={handleChange}
                 autoComplete="name"
-                required
+                className={fieldErrors.fullName ? "input-error" : ""}
+                aria-invalid={Boolean(fieldErrors.fullName)}
+                aria-describedby={
+                  fieldErrors.fullName ? "error-fullName" : undefined
+                }
               />
+
+              {renderFieldError("fullName")}
             </div>
 
             <div className="checkout-field">
@@ -487,8 +607,12 @@ function Checkout() {
                 value={formData.email}
                 onChange={handleChange}
                 autoComplete="email"
-                required
+                className={fieldErrors.email ? "input-error" : ""}
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? "error-email" : undefined}
               />
+
+              {renderFieldError("email")}
             </div>
 
             <div className="checkout-field">
@@ -505,8 +629,12 @@ function Checkout() {
                 pattern="[6-9][0-9]{9}"
                 maxLength="10"
                 autoComplete="tel"
-                required
+                className={fieldErrors.phone ? "input-error" : ""}
+                aria-invalid={Boolean(fieldErrors.phone)}
+                aria-describedby={fieldErrors.phone ? "error-phone" : undefined}
               />
+
+              {renderFieldError("phone")}
             </div>
           </div>
 
@@ -514,6 +642,7 @@ function Checkout() {
 
           <div className="checkout-section-title address-title">
             <span>02</span>
+
             <div>
               <h2>Delivery Details</h2>
               <p>Where should we send your handmade pieces?</p>
@@ -532,8 +661,14 @@ function Checkout() {
                 value={formData.address}
                 onChange={handleChange}
                 autoComplete="street-address"
-                required
+                className={fieldErrors.address ? "input-error" : ""}
+                aria-invalid={Boolean(fieldErrors.address)}
+                aria-describedby={
+                  fieldErrors.address ? "error-address" : undefined
+                }
               />
+
+              {renderFieldError("address")}
             </div>
 
             <div className="checkout-field">
@@ -546,8 +681,12 @@ function Checkout() {
                 value={formData.city}
                 onChange={handleChange}
                 autoComplete="address-level2"
-                required
+                className={fieldErrors.city ? "input-error" : ""}
+                aria-invalid={Boolean(fieldErrors.city)}
+                aria-describedby={fieldErrors.city ? "error-city" : undefined}
               />
+
+              {renderFieldError("city")}
             </div>
 
             <div className="checkout-field">
@@ -560,8 +699,12 @@ function Checkout() {
                 value={formData.state}
                 onChange={handleChange}
                 autoComplete="address-level1"
-                required
+                className={fieldErrors.state ? "input-error" : ""}
+                aria-invalid={Boolean(fieldErrors.state)}
+                aria-describedby={fieldErrors.state ? "error-state" : undefined}
               />
+
+              {renderFieldError("state")}
             </div>
 
             <div className="checkout-field full-width">
@@ -573,11 +716,17 @@ function Checkout() {
                 placeholder="6-digit pincode"
                 value={formData.pincode}
                 onChange={handleChange}
-                pattern="[0-9]{6}"
                 maxLength="6"
                 autoComplete="postal-code"
-                required
+                inputMode="numeric"
+                className={fieldErrors.pincode ? "input-error" : ""}
+                aria-invalid={Boolean(fieldErrors.pincode)}
+                aria-describedby={
+                  fieldErrors.pincode ? "error-pincode" : undefined
+                }
               />
+
+              {renderFieldError("pincode")}
             </div>
           </div>
 
@@ -585,6 +734,7 @@ function Checkout() {
 
           <div className="checkout-section-title address-title">
             <span>03</span>
+
             <div>
               <h2>Delivery Preference</h2>
               <p>Tell us your preferred delivery date.</p>
@@ -603,14 +753,21 @@ function Checkout() {
               min={getToday()}
               value={formData.deliveryDate}
               onChange={handleChange}
-              required
+              className={fieldErrors.deliveryDate ? "input-error" : ""}
+              aria-invalid={Boolean(fieldErrors.deliveryDate)}
+              aria-describedby={
+                fieldErrors.deliveryDate ? "error-deliveryDate" : undefined
+              }
             />
+
+            {renderFieldError("deliveryDate")}
           </div>
 
           {/* ORDER NOTE */}
 
           <div className="checkout-section-title address-title">
             <span>04</span>
+
             <div>
               <h2>A Little Note</h2>
               <p>Anything else we should know about your order?</p>
@@ -853,7 +1010,12 @@ function Checkout() {
             </p>
           )}
 
-          {submitError && <p className="checkout-error">{submitError}</p>}
+          {submitError && (
+            <p className="checkout-error" role="alert">
+              <AlertCircle size={15} />
+              {submitError}
+            </p>
+          )}
 
           <button
             type="submit"

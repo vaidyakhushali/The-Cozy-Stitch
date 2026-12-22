@@ -123,10 +123,10 @@ function Footer() {
           © {new Date().getFullYear()} The Cozy Stitch. All rights reserved.
         </p>
 
-        <div>
+        {/* <div>
           <Link to="/privacy">Privacy Policy</Link>
           <Link to="/terms">Terms & Conditions</Link>
-        </div>
+        </div> */}
 
         <span>MADE WITH LOVE ♡</span>
       </div>
